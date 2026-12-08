@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>扫码定制入场</title>
+    <link rel="preload" as="image" href="/assets/parts/atlas.webp" />
+    <link rel="stylesheet" href="/css/qr.css" />
+  </head>
+  <body>
+    <div class="qr-shell" id="qrShell">
+      <!-- 顶部悬停控制胶囊：投屏/全屏态默认自动收纳 -->
+      <header class="qr-toolbar" id="qrToolbar">
+        <span class="toolbar-pill" id="liveVenueBadge">正在同步会场人数...</span>
+        <button type="button" class="toolbar-btn" id="cleanModeBtn" title="切换无顶栏纯享投屏模式 (快捷键 C)">🖥️ 纯享投屏</button>
+        <button type="button" class="toolbar-btn" id="fullscreenQrBtn" title="全屏投屏展示 (快捷键 F)">⛶ 全屏展示</button>
+        <a class="toolbar-btn toolbar-btn-primary" href="/screen.html">进入主大屏</a>
+      </header>
+
+      <main class="qr-stage" aria-label="扫码入场展示区">
+        <div class="brand-lockup">
+          <div class="brand-sub">TECH SUMMIT <span class="brace">{</span>2027 开发者技术大会<span class="brace">}</span></div>
+          <h1 class="brand-main"><span class="pixel-cn">BUILD</span> <span class="year-grad">NEXT</span></h1>
+        </div>
+
+        <!-- 还原舞美设计稿：像素小人扒在霓虹发光圆角白底二维码框上方迎宾 -->
+        <section class="qr-portal-wrap">
+          <div class="mascot-peek" aria-hidden="true">
+            <canvas id="qrMascotCanvas" width="220" height="220"></canvas>
+          </div>
+
+          <div class="qr-neon-frame">
+            <div class="qr-card-inner" id="qrSvgMount" role="img" aria-label="扫码定制像素分身进入大会互动舞台"></div>
+          </div>
+
+          <div class="scan-cta">
+            <span class="cta-brace">{</span>
+            <span class="cta-text">扫码进入</span>
+            <span class="cta-brace">}</span>
+          </div>
+          <p class="scan-desc">手机扫码定制专属像素分身 · 实时跃入现场主舞台</p>
+          <div class="live-counter-pill" id="qrBottomCounter">现场互动通道已开启</div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/js/qrApp.mjs"></script>
+  </body>
+</html>

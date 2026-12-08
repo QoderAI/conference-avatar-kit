@@ -1,0 +1,42 @@
+{
+  "slug": "default-tech-summit",
+  "brand": {
+    "name": "2027 开发者技术大会",
+    "shortName": "TECH SUMMIT",
+    "badge": "BUILD NEXT",
+    "organizer": "TECH SUMMIT",
+    "coBrandLabel": "TECH SUMMIT × Qoder",
+    "venue": "上海 · 国际会议中心",
+    "dateLabel": "BUILD NEXT · 2027",
+    "websiteUrl": "https://qoder.com",
+    "shareFooterText": "【BUILD NEXT · 2027 开发者技术大会】"
+  },
+  "theme": {
+    "accentColor": "#10b981",
+    "secondaryColor": "#38bdf8",
+    "themeColor": "#080d1e",
+    "rarityEdition": "FOIL · 大会限定"
+  },
+  "scenes": {
+    "indoorLabel": "🏛️ 内场主舞台",
+    "outdoorLabel": "🌳 户外广场",
+    "indoorWalkZone": [0.425, 0.935],
+    "outdoorWalkZone": [0.565, 0.955],
+    "rotateIntervalSec": 120
+  },
+  "easterEgg": {
+    "keyword": "2027",
+    "label": "BUILD NEXT 彩蛋",
+    "tokens": ["{ 2027 }", "</> BUILD", "{ NEXT }", "✨ AI ON", "🚀 SHIP IT", "⚡ 1024"]
+  },
+  "capacity": {
+    "maxOnStage": 48,
+    "defaultImageConcurrency": 100
+  },
+  "avatar": {
+    "scope": "conference-avatar-kit-default-v1",
+    "stylePrompt": "chunky 2-head-tall 16-bit chibi pixel game character",
+    "agentName": "Conference Avatar Artist",
+    "subjectPolicy": "any"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "conference-avatar-kit",
+  "version": "1.0.0",
+  "description": "AI-Native 千人大会开场互动解决方案模板（支持 Qoder Site + QCA 一键上线与 Docker/ECS 独立高并发部署）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-site.mjs",
+    "dev": "node tools/site-preview.mjs",
+    "start": "node ecs/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check-site.mjs",
+    "preflight": "node tools/preflight.mjs",
+    "pack:skill": "node tools/pack-skill.mjs",
+    "install:skill": "node tools/pack-skill.mjs --install",
+    "loadtest": "node tools/loadsim.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

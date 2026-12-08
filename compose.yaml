@@ -1,0 +1,40 @@
+services:
+  venue:
+    build: .
+    restart: unless-stopped
+    ports: ["443:8443"]
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN}
+      ADMIN_ACCESS_KEY: ${ADMIN_ACCESS_KEY:?set ADMIN_ACCESS_KEY}
+      QODER_PAT: ${QODER_PAT:-}
+      TLS_CERT_FILE: /tls/fullchain.pem
+      TLS_KEY_FILE: /tls/privkey.pem
+      PGHOST: db
+      PGDATABASE: venue
+      PGUSER: venue_app
+      PGPASSWORD: ${VENUE_DB_PASSWORD:?set VENUE_DB_PASSWORD}
+    volumes:
+      - objects:/srv/var/objects
+      - ./tls:/tls:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: venue
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?set PG_ADMIN_PASSWORD}
+      VENUE_DB_PASSWORD: ${VENUE_DB_PASSWORD:?set VENUE_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./ecs/init.sql:/docker-entrypoint-initdb.d/00-setup.sql:ro
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-world.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d venue"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:
+  objects:

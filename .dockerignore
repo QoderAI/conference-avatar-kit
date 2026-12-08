@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!ecs/
+!ecs/*.mjs
+!referenceSite/
+!referenceSite/**
+!function/
+!function/**
+!siteAdapter/
+!siteAdapter/**
+!tools/
+!tools/build-site.mjs

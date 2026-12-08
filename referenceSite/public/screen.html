@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>大会现场互动大屏</title>
+    <link rel="preload" as="image" href="/assets/parts/atlas.webp" />
+    <link rel="preload" as="image" href="/assets/kv/venue-indoor-bg.webp" />
+    <link rel="stylesheet" href="/css/screen.css" />
+  </head>
+  <body>
+    <div class="screen-shell" id="screenShell">
+      <!-- 纯净观众侧顶栏：通屏/全屏投屏模式下自动收纳，不占用 7056×3192 通屏物理像素 -->
+      <header class="workbench-header" id="workbenchHeader">
+        <div class="brand-cluster" id="brandEasterTrigger" title="双击或按键盘输入 2027 触发大会符号流星雨彩蛋">
+          <span class="brand-bracket">{</span>
+          <h1 class="brand-title">TECH SUMMIT · BUILD NEXT</h1>
+          <span class="brand-bracket">}</span>
+          <span class="status-badge" id="venueStatusBadge">正在连接...</span>
+          <span class="scene-pill" id="sceneRotationBadge">🏛️ 内场主舞台</span>
+          <span class="meta-stat" id="crowdCounter">会场互动中</span>
+          <span class="meta-stat" id="entryTotalsText">累计入场 0 人次</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-sound" id="soundToggleBtn">🔊 开启音效</button>
+          <button type="button" class="btn btn-tertiary" id="locateMyActorBtn">📍 找我的小人</button>
+          <button type="button" class="btn btn-ghost" id="midOnlyModeBtn" title="切换仅显示中间主屏幕全屏模式 (?mid=1，快捷键 M)">🎯 单主屏</button>
+          <button type="button" class="btn btn-ghost" id="ledWallModeBtn" title="切换 21m×9.5m (7056×3192) 通屏无边框输出模式 (?led=1，快捷键 L)">🖥️ 通屏模式</button>
+          <select id="resolutionSelect" class="btn btn-ghost resolution-select" title="调节大屏输出分辨率（支持预设、自定义与 ?res=宽x高）" aria-label="大屏输出分辨率">
+            <option value="auto">📐 分辨率：自适应</option>
+            <option value="7056x3192">🖥️ 通屏 7056×3192</option>
+            <option value="3840x2160">📺 4K 3840×2160</option>
+            <option value="2560x1440">📺 2K 2560×1440</option>
+            <option value="1920x1080">📺 1080P 1920×1080</option>
+            <option value="3696x3192">🎯 中屏 3696×3192</option>
+            <option value="custom">✏️ 自定义分辨率...</option>
+          </select>
+          <button type="button" class="btn btn-ghost" id="fullscreenBtn">全屏投屏</button>
+          <a class="btn btn-primary" id="editAvatarLink" href="/join.html">🎮 遥控 / 编辑</a>
+        </div>
+      </header>
+
+      <!-- 严格遵循《通屏使用说明（二）》21m×9.5m (7056×3192) 三屏物理比例：
+           左屏 4.5m×5.5m | 0.5m 间距 | 中间主屏 11m×9.5m | 0.5m 间距 | 右屏 4.5m×5.5m -->
+      <div class="venue-wall-stage" id="venueWallStage">
+        <main class="venue-triptych" id="venueTriptych" aria-label="三屏联动互动会场">
+          <!-- 左屏 (0..4.5m × 0..5.5m)：新进虚拟小人登场亮相并向右跃入中间主屏左侧 -->
+          <aside class="side-led left-wing-led" id="leftWingLed" aria-label="左屏新嘉宾登场台">
+            <div class="wing-header">
+              <span class="wing-title-badge">CODING ON &gt;&gt;&gt;</span>
+              <div class="wing-header-meta">
+                <span class="wing-jump-dir">跃入主屏左区 ↗</span>
+              </div>
+            </div>
+
+            <div class="spotlight-stage wing-stage" id="leftWingStageCard">
+              <div class="pedestal-glow"></div>
+              <canvas id="leftWingCanvas" class="wing-avatar-canvas" width="440" height="500"></canvas>
+              <div class="spotlight-banner" id="leftWingBanner">
+                <span class="guest-bracket">&lt;</span>
+                <strong id="leftWingName" class="wing-guest-name">等待新嘉宾登场</strong>
+                <span class="guest-bracket">&gt;</span>
+                <span class="enter-suffix" id="leftWingSuffix">左屏就绪</span>
+              </div>
+            </div>
+
+            <div class="feed-section">
+              <div class="feed-title">左屏实时跃入</div>
+              <ul class="feed-list" id="leftFeedList" aria-live="polite"></ul>
+            </div>
+          </aside>
+
+          <!-- 中间主屏幕 (5.0..16.0m × 0..9.5m)：80 人同屏会场互动主舞台 -->
+          <section class="center-stage-led" id="centerStageLed" aria-label="会场中间主屏幕">
+            <canvas id="venueCanvas"></canvas>
+          </section>
+
+          <!-- 右屏 (16.5..21.0m × 0..5.5m)：新进虚拟小人登场亮相并向左跃入中间主屏右侧 -->
+          <aside class="side-led right-wing-led" id="rightWingLed" aria-label="右屏新嘉宾登场台">
+            <div class="wing-header">
+              <div class="wing-header-meta">
+                <span class="wing-jump-dir">↖ 跃入主屏右区</span>
+              </div>
+              <span class="wing-title-badge">CODING ON &gt;&gt;&gt;</span>
+            </div>
+
+            <div class="spotlight-stage wing-stage" id="spotlightStageCard">
+              <div class="pedestal-glow"></div>
+              <canvas id="spotlightAvatarCanvas" class="wing-avatar-canvas" width="440" height="500"></canvas>
+              <div class="spotlight-banner" id="spotlightBanner">
+                <span class="guest-bracket">&lt;</span>
+                <strong id="spotlightName" class="wing-guest-name">等待新嘉宾登场</strong>
+                <span class="guest-bracket">&gt;</span>
+                <span class="enter-suffix" id="spotlightSuffix">右屏就绪</span>
+              </div>
+            </div>
+
+            <div class="feed-section">
+              <div class="feed-title">右屏实时跃入与互动</div>
+              <ul class="feed-list" id="feedList" aria-live="polite"></ul>
+            </div>
+          </aside>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/js/screenApp.mjs"></script>
+  </body>
+</html>

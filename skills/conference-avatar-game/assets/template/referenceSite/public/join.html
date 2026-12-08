@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d1e" id="themeColorMeta" />
+    <title>2027 开发者技术大会</title>
+    <link rel="stylesheet" href="/css/join.css" />
+  </head>
+  <body>
+    <div id="splashOverlay" class="splash-overlay" role="dialog" aria-modal="true" aria-label="大会开屏欢迎页" hidden>
+      <div id="splashStage" class="splash-stage">
+        <img
+          id="splashKvImage"
+          class="splash-kv-img"
+          width="860"
+          height="1744"
+          decoding="async"
+          fetchpriority="high"
+          alt="大会主视觉"
+          hidden
+        />
+        <div
+          id="splashDynamicPoster"
+          style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 28px 132px;text-align:center;background:radial-gradient(circle at 22% 16%, rgba(56,189,248,0.28), transparent 46%),radial-gradient(circle at 80% 78%, rgba(16,185,129,0.26), transparent 50%),linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px) 0 0 / 28px 28px,linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px) 0 0 / 28px 28px,linear-gradient(180deg, #04091a 0%, #07122b 52%, #030714 100%);"
+        >
+          <div id="splashShortName" style="font:700 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0.22em;color:#7dd3fc;margin-bottom:16px;text-transform:uppercase;">{ TECH SUMMIT }</div>
+          <div id="splashBadgeMain" style="font:900 44px/1.12 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;letter-spacing:0.04em;background:linear-gradient(135deg,#ffffff 0%,#38bdf8 48%,#10b981 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:18px;">BUILD NEXT</div>
+          <div id="splashEventName" style="font:700 22px/1.35 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#f8fafc;margin-bottom:14px;">2027 开发者技术大会</div>
+          <div id="splashVenueDate" style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(56,189,248,0.34);background:rgba(15,23,42,0.72);color:#cbd5e1;font-size:12px;">上海 · 国际会议中心 · BUILD NEXT · 2027</div>
+          <p style="margin-top:26px;max-width:280px;color:#94a3b8;font-size:13px;line-height:1.6;">上传单人照片或自由搭配，生成你的专属像素分身，实时跃入现场主舞台</p>
+        </div>
+        <button type="button" id="splashEnterBtn" class="splash-hit-surface" aria-label="点击或上滑进入定制像素分身">
+          <span class="splash-cta-slot" aria-hidden="true">
+            <span class="splash-cta-pill">
+              <span class="splash-cta-label">点击进入</span>
+              <svg class="splash-cta-brace" viewBox="0 0 14 22" width="11" height="18" fill="currentColor">
+                <path d="M2 0h5v4h3v5h4v4h-4v5H7v4H2v-4h4v-5h3V9H6V4H2z" />
+              </svg>
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const overlay = document.getElementById('splashOverlay');
+        const stage = document.getElementById('splashStage');
+        const btn = document.getElementById('splashEnterBtn');
+        const img = document.getElementById('splashKvImage');
+        if (!overlay || !stage || !btn || !img) return;
+        const params = new URLSearchParams(location.search);
+        const kvParam = params.get('kv');
+        const isEdit = params.get('edit') === '1';
+        let seen = false;
+        try {
+          seen = sessionStorage.getItem('qoderx_splash_seen_v1') === '1';
+        } catch {}
+        const show = kvParam === '1' || kvParam === '2' || (!isEdit && !seen);
+        if (!show) return;
+
+        const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+        const themeMeta = document.getElementById('themeColorMeta');
+        overlay.dataset.variant = kvParam === '1' ? '1' : '2';
+        if (themeMeta) themeMeta.content = kvParam === '1' ? '#010b1f' : '#010613';
+        const dynamicPoster = document.getElementById('splashDynamicPoster');
+        const useStaticKv = overlay.dataset.useStaticKv === '1' || kvParam === '1' || kvParam === '2';
+        if (useStaticKv) {
+          img.hidden = false;
+          if (dynamicPoster) dynamicPoster.style.display = 'none';
+          img.src = kvParam === '1' ? '/assets/kv/mobile-splash-kv-v1.webp' : '/assets/kv/mobile-splash-kv.webp';
+        } else {
+          img.hidden = true;
+          if (dynamicPoster) dynamicPoster.style.display = 'flex';
+        }
+        overlay.hidden = false;
+        document.documentElement.classList.add('splash-lock', 'splash-staged');
+
+        const markReady = () => overlay.classList.add('is-ready');
+        if (!useStaticKv || img.complete) requestAnimationFrame(markReady);
+        else img.addEventListener('load', markReady, { once: true });
+
+        let dismissed = false;
+        const enterVenueEditor = (mode = 'portal') => {
+          if (dismissed) return;
+          dismissed = true;
+          try {
+            sessionStorage.setItem('qoderx_splash_seen_v1', '1');
+          } catch {}
+          if (themeMeta) themeMeta.content = '#080d1e';
+          stage.style.transition = '';
+          stage.style.transform = '';
+          overlay.style.backgroundColor = '';
+          document.documentElement.classList.remove('splash-lock');
+          window.dispatchEvent(new CustomEvent('qoderx:splash-enter'));
+
+          if (reducedMotion()) {
+            document.documentElement.classList.remove('splash-staged');
+            overlay.hidden = true;
+            return;
+          }
+
+          document.documentElement.classList.add('splash-entering');
+          document.documentElement.classList.remove('splash-staged');
+          overlay.classList.add(mode === 'swipe' ? 'is-swiping-out' : 'is-leaving');
+
+          setTimeout(() => {
+            overlay.hidden = true;
+            overlay.classList.remove('is-leaving', 'is-swiping-out', 'is-ready');
+            document.documentElement.classList.remove('splash-entering');
+          }, 520);
+        };
+
+        btn.addEventListener('click', () => enterVenueEditor('portal'));
+
+        // 跟手上滑手势：拖动期间零缓动实时跟随手指，松手后按位移或速度丝滑收起或回弹
+        let startY = 0;
+        let startTs = 0;
+        let lastDy = 0;
+        let dragging = false;
+        overlay.addEventListener('touchstart', (e) => {
+          if (dismissed || e.touches.length !== 1) return;
+          startY = e.touches[0].clientY;
+          startTs = performance.now();
+          lastDy = 0;
+          dragging = false;
+        }, { passive: true });
+
+        overlay.addEventListener('touchmove', (e) => {
+          if (dismissed || e.touches.length !== 1 || reducedMotion()) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy >= -6 && !dragging) return;
+          dragging = true;
+          lastDy = Math.min(0, dy);
+          const progress = Math.min(1, Math.abs(lastDy) / 220);
+          stage.style.transition = 'none';
+          stage.style.transform = `translate3d(0, ${lastDy}px, 0)`;
+          overlay.style.opacity = String((1 - progress * 0.45).toFixed(3));
+        }, { passive: true });
+
+        const finishTouch = () => {
+          if (!dragging || dismissed) return;
+          dragging = false;
+          const dt = Math.max(1, performance.now() - startTs);
+          const velocity = Math.abs(lastDy) / dt;
+          overlay.style.opacity = '';
+          if (lastDy < -56 || (lastDy < -20 && velocity > 0.42)) {
+            enterVenueEditor('swipe');
+          } else {
+            stage.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+            stage.style.transform = '';
+          }
+        };
+        overlay.addEventListener('touchend', finishTouch, { passive: true });
+        overlay.addEventListener('touchcancel', finishTouch, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          overlay.classList.toggle('is-paused', document.hidden);
+        });
+      })();
+    </script>
+
+    <div class="mobile-app">
+      <header class="join-header">
+        <span class="badge-tag">BUILD NEXT</span>
+        <h1>2027 开发者技术大会</h1>
+        <div class="header-mini-btns">
+          <button type="button" class="ghost-mini-btn" id="mobileSoundBtn">🔊 音效</button>
+        </div>
+      </header>
+
+      <!-- 实时像素角色全身预览舞台（仅编辑态展示） -->
+      <section class="avatar-preview-card" id="avatarPreviewCard" aria-label="Avatar 实时预览">
+        <span class="equipped-summary" id="equippedSummary" hidden></span>
+
+        <div class="preview-stage-wrap">
+          <canvas id="previewCanvas" width="200" height="240"></canvas>
+          <div class="empty-avatar-hint" id="emptyAvatarHint">
+            <span>✨ 请通过下方「AI 定制」或「套装搭配」创建你的专属 Avatar</span>
+          </div>
+          <span class="ai-mode-pill" id="aiModeBadge" hidden>✨ AI 形象已生成</span>
+          <span class="poke-hint-pill" id="pokeHintPill" hidden>👆 戳我互动</span>
+          <button type="button" class="share-fab-btn" id="openShareCardBtn" aria-label="保存或分享我的 Avatar">
+            <span class="share-fab-icon" aria-hidden="true">✨</span>
+            <span>保存或分享</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 状态 1：角色形象设定（2 个层级：AI 定制 / 套装搭配 -> 面部、发型、身体） -->
+      <section id="editorSection" class="editor-section">
+        <div class="exclusive-nick-card" aria-label="你的专属大会昵称">
+          <div class="exclusive-nick-meta">
+            <span class="field-label">专属昵称</span>
+            <span class="exclusive-nick-value" id="exclusiveNicknameText">--</span>
+          </div>
+          <button type="button" class="ghost-mini-btn" id="rerollNicknameBtn">🎲 换一个</button>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="形象设定方式">
+          <button type="button" role="tab" class="mode-tab-btn active" data-mode="ai" aria-selected="true">✨ AI 定制</button>
+          <button type="button" role="tab" class="mode-tab-btn" data-mode="outfit" aria-selected="false">🎨 套装搭配</button>
+        </div>
+
+        <nav class="category-tabs" id="outfitSubTabs" role="tablist" aria-label="套装搭配部位" hidden>
+          <button type="button" role="tab" class="cat-tab active" data-cat="faces">面部</button>
+          <button type="button" role="tab" class="cat-tab" data-cat="hairs">发型</button>
+          <button type="button" role="tab" class="cat-tab" data-cat="bodies">身体</button>
+        </nav>
+
+        <p id="slotHint" class="slot-hint" hidden></p>
+
+        <div id="partsGrid" class="parts-grid" role="listbox" aria-label="当前分类可选项"></div>
+
+        <!-- 极简图生 Avatar 面板：默认可见以防弱网/脚本延迟出现空白，生成完成后由脚本自动折叠 -->
+        <div id="selfiePanel" class="selfie-panel">
+          <div id="selfieCollapsedBar" class="selfie-collapsed-bar" hidden>
+            <span>✅ 你的 Avatar 已生成</span>
+            <button type="button" class="ghost-mini-btn" id="expandSelfieBtn">🔄 重新上传照片</button>
+          </div>
+          <div id="selfieUploadBody">
+            <label class="ai-dropzone" id="aiDropzoneLabel">
+              <input type="file" id="qcaPhotoInput" accept="image/*,.heic,.heif,.avif" hidden />
+              <div id="aiDropEmpty" class="ai-drop-empty">
+                <span class="ai-drop-icon">📷</span>
+                <strong class="ai-drop-title">点击上传图片</strong>
+                <span class="ai-drop-hint" id="aiPhotoPolicyHint">支持 JPG / PNG / HEIC 等常见格式 · 支持人物、宠物或合照</span>
+              </div>
+              <div id="aiDropPreviewWrap" class="ai-drop-preview-wrap" hidden>
+                <img id="aiSelectedPreviewImg" alt="已选参考图片" />
+                <span class="ai-reselect-tag">点击重选</span>
+              </div>
+            </label>
+
+            <p class="ai-drop-hint">点击生成即同意将此图片提交到云端，用于生成本次 Avatar。</p>
+            <button type="button" class="ai-generate-btn" id="qcaGenerateBtn" disabled>
+              ✨ 点击生成你的 Avatar
+            </button>
+          </div>
+
+          <div id="qcaJobCard" class="qca-job-card" hidden>
+            <div class="qca-job-header">
+              <div class="qca-job-status-wrap">
+                <span class="qca-status-dot" id="qcaStatusDot" aria-hidden="true"></span>
+                <div class="qca-job-status" id="qcaJobStatusText" role="status" aria-live="polite">正在生成中...</div>
+              </div>
+              <button type="button" class="qca-cancel-btn" id="qcaCancelBtn" hidden>取消生成</button>
+            </div>
+            <div class="qca-progress-line" id="qcaProgressTrack"><div class="qca-progress-indeterminate" id="qcaLoadingBar"></div></div>
+            <div class="qca-fallback-actions" id="qcaFallbackActions" hidden>
+              <button type="button" class="ghost-mini-btn" id="qcaReselectPhotoBtn">📷 换一张真人照片</button>
+              <button type="button" class="ghost-mini-btn qca-outfit-jump-btn" id="qcaSwitchOutfitBtn">🎨 改用套装搭配</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="formError" class="form-error" role="alert" hidden></p>
+
+        <button type="button" class="enter-primary-btn" id="confirmEnterBtn" hidden>
+          你的 Avatar 已生成，立即登场
+        </button>
+      </section>
+
+      <!-- 状态 2：大屏实时预览 + 极简操控合并页（仅保留互动动作与气泡口号） -->
+      <section id="stageRemoteSection" class="remote-section" hidden>
+        <div class="remote-stage-preview-card" id="remoteStagePreviewCard">
+          <div class="live-banner-top">
+            <span class="live-dot-text">● 现场大屏实时预览</span>
+            <div class="remote-stage-top-right">
+              <span class="countdown-text" id="countdownText">常驻在线</span>
+              <button type="button" class="ghost-mini-btn" id="remoteLocateBtn">📍 找我</button>
+            </div>
+          </div>
+          <div class="progress-track" id="countdownTrack" hidden>
+            <div class="progress-bar" id="countdownBar"></div>
+          </div>
+          <div class="remote-stage-canvas-wrap">
+            <canvas id="remoteVenueCanvas"></canvas>
+          </div>
+          <div class="ai-review-notice" id="aiReviewNotice" hidden></div>
+        </div>
+
+        <details class="remote-collapse-box" id="actionsCollapse">
+          <summary class="remote-collapse-summary">
+            <span>🎭 互动动作（彩蛋 / 空翻 / 街舞 / 烟花 / Coding）</span>
+            <span class="remote-collapse-chevron">▾</span>
+          </summary>
+          <div class="remote-fun-grid">
+            <button type="button" class="action-big-btn easter-btn" data-act="easter">
+              <span class="act-emoji">👑</span>
+              <span>小人隐藏彩蛋</span>
+            </button>
+            <button type="button" class="action-big-btn jump" data-act="backflip">
+              <span class="act-emoji">🚀</span>
+              <span>360° 空翻跳</span>
+            </button>
+            <button type="button" class="action-big-btn" data-act="dance">
+              <span class="act-emoji">🕺</span>
+              <span>街舞摇摆</span>
+            </button>
+            <button type="button" class="action-big-btn" data-act="firework">
+              <span class="act-emoji">🎆</span>
+              <span>放像素烟花</span>
+            </button>
+            <button type="button" class="action-big-btn" data-act="coding">
+              <span class="act-emoji">💻</span>
+              <span>掏电脑 Coding</span>
+            </button>
+            <button type="button" class="action-big-btn" data-act="rally">
+              <span class="act-emoji">⚡</span>
+              <span>召唤周围击掌</span>
+            </button>
+          </div>
+        </details>
+
+        <div class="random-cheer-card">
+          <div class="random-cheer-meta">
+            <span class="field-label">气泡口号</span>
+            <span class="random-cheer-value" id="currentCheerText">Coding On 2027!</span>
+          </div>
+          <div class="random-cheer-btns">
+            <button type="button" class="ghost-mini-btn" id="rerollCheerBtn">🎲 换一句</button>
+            <button type="button" class="cheer-send-btn" id="sendCheerBtn">💬 发送</button>
+          </div>
+        </div>
+
+        <div class="remote-bottom-actions">
+          <button type="button" class="share-primary-btn" id="remoteShareCardBtn">
+            ✨ 保存或分享我的 Avatar
+          </button>
+          <button type="button" class="leave-edit-btn" id="leaveAndEditBtn">
+            ← 返回定制 Avatar
+          </button>
+        </div>
+      </section>
+
+      <!-- 状态 2.5：满 80 人时排队等候补位与预计耗时实时倒计时 -->
+      <section id="queueSection" class="queue-section" hidden>
+        <div class="queue-card">
+          <div class="queue-badge-row">
+            <span class="queue-live-pill"><span class="queue-live-dot" aria-hidden="true"></span>场上满 80 人 · 排队补位中</span>
+            <span class="queue-nick-tag" id="queueNicknameLabel">--</span>
+          </div>
+          <div class="queue-metrics-grid">
+            <div class="queue-metric-box">
+              <span class="queue-metric-label">当前顺位</span>
+              <strong class="queue-metric-value" id="queuePositionText">第 1 位</strong>
+              <span class="queue-metric-sub" id="queueTotalText">前方补位中</span>
+            </div>
+            <div class="queue-metric-box is-eta">
+              <span class="queue-metric-label">预计登台</span>
+              <strong class="queue-metric-value highlight" id="queueEtaText">约 30 秒</strong>
+              <span class="queue-metric-sub">到点自动进入会场</span>
+            </div>
+          </div>
+          <div class="queue-progress-wrap">
+            <div class="progress-track queue-progress-track">
+              <div class="progress-bar queue-progress-bar" id="queueProgressBar"></div>
+            </div>
+            <p class="queue-desc">满员轮播中 · 每位 1 分钟，前序到点后自动送你登台</p>
+          </div>
+          <div class="completed-actions">
+            <button type="button" class="share-primary-btn" id="queueShareCardBtn">✨ 先保存分享我的 Avatar</button>
+            <div class="queue-sub-actions">
+              <button type="button" class="secondary-btn" id="queueEditAvatarBtn">微调装扮（保留排号）</button>
+              <button type="button" class="leave-edit-btn" id="queueCancelBtn">取消排队</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 状态 2.6：AI 定制形象等待人工审核通过后再准入大屏 -->
+      <section id="aiReviewWaitSection" class="queue-section" hidden>
+        <div class="queue-card">
+          <div class="queue-badge-row">
+            <span class="queue-live-pill">⏳ 人工审核中 · 暂未进入会场</span>
+            <span class="queue-nick-tag" id="aiReviewNicknameLabel">--</span>
+          </div>
+          <div style="display:flex;justify-content:center;padding:8px 0;">
+            <img id="aiReviewPreviewImg" alt="待审核的 AI 像素形象" style="width:112px;height:112px;object-fit:contain;border-radius:12px;background:#091024;border:1px solid var(--border);image-rendering:pixelated;" />
+          </div>
+          <p class="queue-desc" id="aiReviewStatusDesc">
+            为保证大屏展示安全合规，AI 定制形象需经管理员人工审核通过后才能进入会场并登上大屏，请稍候（审核通过后将自动进入互动页）。
+          </p>
+          <div class="completed-actions">
+            <button type="button" class="enter-primary-btn" id="aiReviewUseOutfitBtn">🎨 改用套装搭配立即进场</button>
+            <button type="button" class="secondary-btn full-width" id="aiReviewReuploadBtn">🔄 更换照片重新生成</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 状态 3：离场 / 席位轮换后重返舞台页 -->
+      <section id="completedSection" class="completed-section" hidden>
+        <div class="completed-card">
+          <h2>🎉 随时可以再次登台亮相</h2>
+          <p id="completedMeta">你的像素分身暂已离场，随时可以原形象重返主舞台或更换新造型！</p>
+          <div class="completed-actions">
+            <button type="button" class="enter-primary-btn" id="reenterSameBtn">原形象再次进入会场</button>
+            <button type="button" class="share-primary-btn full-width" id="completedShareCardBtn">✨ 保存或分享我的像素形象</button>
+            <button type="button" class="secondary-btn full-width" id="editForReenterBtn">修改装扮重新登场</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 形象分享卡片预览与下载弹窗（含动态主题视觉 + 可长按保存高清 PNG） -->
+    <div id="shareCardModal" class="share-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" hidden>
+      <div class="share-modal-sheet">
+        <div class="share-modal-header">
+          <div class="share-modal-title-wrap">
+            <span class="share-modal-dot" aria-hidden="true"></span>
+            <h2 id="shareModalTitle">保存或分享：我的 Avatar 形象</h2>
+          </div>
+          <button type="button" class="share-modal-close" id="closeShareCardBtn" aria-label="关闭保存或分享弹窗">✕</button>
+        </div>
+
+        <div class="share-theme-bar" role="group" aria-label="切换分享卡背景场景">
+          <button type="button" class="share-theme-pill active" data-share-theme="indoor">🏛️ 主论坛舞美</button>
+          <button type="button" class="share-theme-pill" data-share-theme="outdoor">🌳 户外广场</button>
+        </div>
+
+        <div class="share-card-stage" id="shareCardStage">
+          <div class="share-card-loading" id="shareCardLoading">✨ 正在生成高清联名形象图...</div>
+          <img id="shareCardImg" class="share-card-img" alt="我的专属像素形象分享图" hidden />
+          <div class="share-card-holo-glare" aria-hidden="true"></div>
+        </div>
+
+        <p class="share-card-tip">💡 手机端可直接长按上方图片「保存到相册」或「转发分享」</p>
+        <p class="share-card-toast" id="shareCardToast" role="status" aria-live="polite" hidden></p>
+
+        <div class="share-modal-actions">
+          <button type="button" class="share-download-btn" id="downloadShareCardBtn" disabled>
+            ✨ 保存或分享
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 内置浏览器（钉钉/微信/支付宝）点击保存后的高清大图浮层：直接长按保存相册 -->
+    <div id="shareSaveLightbox" class="share-save-lightbox" role="dialog" aria-modal="true" aria-label="长按图片保存到相册" hidden>
+      <div class="share-save-lightbox-inner">
+        <button type="button" class="share-save-close" id="closeSaveLightboxBtn" aria-label="关闭大图">✕</button>
+        <img id="shareSaveLightboxImg" class="share-save-lightbox-img" alt="长按保存我的像素形象" />
+        <div class="share-save-hint-pill">👆 长按上方图片，选择「保存到相册」或「转发」</div>
+      </div>
+    </div>
+
+    <script type="module" src="/js/joinApp.mjs"></script>
+  </body>
+</html>

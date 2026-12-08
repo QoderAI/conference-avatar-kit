@@ -1,0 +1,2215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理员导播控台 · 大会入场互动</title>
+    <style>
+      :root {
+        --bg: #060a17;
+        --card: #0e162e;
+        --elevated: #162246;
+        --border: rgba(148, 163, 184, 0.22);
+        --text: #f8fafc;
+        --sec: #cbd5e1;
+        --muted: #94a3b8;
+        --primary: #10b981;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background: radial-gradient(circle at 50% 0%, #101e44 0%, var(--bg) 72%);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        font-size: 13px;
+        line-height: 20px;
+        padding: 20px;
+      }
+      [hidden] { display: none !important; }
+      .auth-gate {
+        max-width: 400px;
+        margin: 80px auto;
+        padding: 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .auth-gate h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+      .auth-gate p { font-size: 12px; color: var(--sec); }
+      .auth-input {
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #091024;
+        color: var(--text);
+        font-size: 13px;
+      }
+      .auth-input:focus {
+        outline: none;
+        border-color: #38bdf8;
+      }
+      .card-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .card-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 1 320px;
+        min-width: 220px;
+      }
+      .search-input {
+        flex: 1;
+        height: 32px;
+      }
+      .search-input::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .err-text { color: #fda4af; font-size: 12px; }
+      .wrap { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+      .header {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        padding: 14px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      }
+      .header-left { display: flex; align-items: center; gap: 10px; }
+      .role-badge {
+        padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+        background: rgba(251, 191, 36, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45);
+      }
+      h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+      .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .ext-link { color: #7dd3fc; text-decoration: none; font-size: 12px; }
+      .admin-tabs {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        padding: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      }
+      .admin-tab-btn {
+        height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid transparent;
+        background: transparent; color: var(--sec); font-size: 13px; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      }
+      .admin-tab-btn:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+      .admin-tab-btn.is-active {
+        background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.45); font-weight: 600;
+      }
+      .admin-tab-panel { display: flex; flex-direction: column; gap: 16px; }
+      .admin-tab-panel[hidden] { display: none !important; }
+      .config-group {
+        padding: 14px; border-radius: 10px; background: rgba(9, 16, 36, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.16); display: flex; flex-direction: column; gap: 12px;
+      }
+      .config-group-head {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      }
+      .config-group-title { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+      .config-group-desc { font-size: 12px; color: var(--muted); }
+      .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+      .config-grid .cap-field { width: 100%; }
+      .config-grid .cap-field input.auth-input { width: 100%; min-width: 0; }
+      .config-grid .cap-field input[type="color"] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: #091024; }
+      .config-grid .cap-field input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+      .card {
+        padding: 16px; background: var(--card); border: 1px solid var(--border);
+        border-radius: 12px; display: flex; flex-direction: column; gap: 12px;
+      }
+      .card h2 { font-size: 14px; line-height: 20px; font-weight: 600; }
+      .stats { display: flex; flex-wrap: wrap; gap: 8px; color: var(--sec); font-size: 12px; }
+      .stat-pill { padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+      .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+      button, .file-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--elevated); color: var(--text); font-size: 12px; cursor: pointer;
+      }
+      button.active-opt { border-color: #34d399; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; font-weight: 600; }
+      button.primary { background: var(--primary); color: #042f2e; border: none; font-weight: 600; }
+      button.warn { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+      button.danger { border-color: rgba(244,63,94,0.45); color: #fda4af; }
+      .sub-note { font-size: 12px; color: var(--sec); }
+      .workbench-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 396px;
+        gap: 16px;
+        height: 680px;
+      }
+      .frame-box {
+        background: #050814;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .frame-title {
+        height: 34px; padding: 0 12px; background: #101936; border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--sec);
+      }
+      iframe { flex: 1; width: 100%; border: none; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.12); vertical-align: middle; }
+      th { color: var(--sec); font-weight: 500; }
+      .guest-avatar-box {
+        width: 52px;
+        height: 58px;
+        border-radius: 10px;
+        background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.18), rgba(7, 13, 30, 0.92));
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .guest-avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+        cursor: zoom-in;
+      }
+      .guest-avatar-canvas {
+        width: 48px;
+        height: 54px;
+        image-rendering: pixelated;
+        display: block;
+      }
+      .capacity-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.22);
+      }
+      .cap-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--sec);
+      }
+      .cap-field input {
+        width: 112px;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 9px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: rgba(8, 14, 30, 0.85);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+      }
+      .cap-field input:focus {
+        border-color: rgba(56, 189, 248, 0.72);
+      }
+      .cap-feedback {
+        font-size: 12px;
+        color: #6ee7b7;
+        align-self: center;
+      }
+      .pager-bar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .pager-info {
+        font-size: 12px;
+        color: var(--sec);
+        padding: 0 4px;
+      }
+      .filter-select {
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 9px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: rgba(8, 14, 30, 0.85);
+        color: var(--ink);
+        font-size: 12px;
+        outline: none;
+      }
+      .monitor-panel {
+        margin-bottom: 14px;
+        border-color: rgba(56, 189, 248, 0.28);
+        background: linear-gradient(180deg, rgba(16, 28, 60, 0.96), rgba(11, 19, 42, 0.96));
+      }
+      .monitor-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .monitor-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .monitor-title-wrap h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .health-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+      }
+      .health-pill.is-busy {
+        border-color: rgba(56, 189, 248, 0.48);
+        background: rgba(56, 189, 248, 0.16);
+        color: #7dd3fc;
+      }
+      .health-pill.is-throttled {
+        border-color: rgba(251, 191, 36, 0.5);
+        background: rgba(245, 158, 11, 0.16);
+        color: #fde68a;
+      }
+      .health-pill.is-degraded {
+        border-color: rgba(248, 113, 113, 0.55);
+        background: rgba(239, 68, 68, 0.18);
+        color: #fca5a5;
+      }
+      .monitor-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .monitor-updated {
+        font-size: 12px;
+        color: var(--sec);
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 1120px) {
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 600px) {
+        .kpi-grid { grid-template-columns: 1fr; }
+      }
+      .kpi-card {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(7, 13, 29, 0.72);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .kpi-label {
+        font-size: 12px;
+        color: #93a7cc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .kpi-tag {
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.15);
+        color: #cbd5e1;
+      }
+      .kpi-val {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: #f8fafc;
+      }
+      .kpi-val.tone-good { color: #34d399; }
+      .kpi-val.tone-warn { color: #fbbf24; }
+      .kpi-val.tone-bad { color: #f87171; }
+      .kpi-val.tone-info { color: #38bdf8; }
+      .kpi-val small {
+        font-size: 13px;
+        font-weight: 600;
+        color: #93a7cc;
+        margin-left: 3px;
+      }
+      .kpi-sub {
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: #94a3b8;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi-bar {
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.18);
+        overflow: hidden;
+      }
+      .kpi-bar > i {
+        display: block;
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #34d399);
+        transition: width 0.25s ease;
+      }
+      .kpi-bar > i.is-warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+      .kpi-bar > i.is-bad { background: linear-gradient(90deg, #ef4444, #f87171); }
+    </style>
+  </head>
+  <body>
+    <section id="loginGate" class="auth-gate" hidden>
+      <h1>🔒 导播控台访问验证</h1>
+      <p>
+        用户侧参与页（<code>/join</code>）与现场互动大屏（<code>/screen</code>）无需验证；现场导播、场景切换、音效控制与嘉宾管理受服务端管理密钥保护。
+      </p>
+      <input id="passcodeInput" class="auth-input" type="password" placeholder="输入管理密钥" autocomplete="off" />
+      <p id="loginErr" class="err-text" hidden></p>
+      <button type="button" class="primary" id="loginSubmitBtn">验证并进入导播台</button>
+    </section>
+
+    <div id="adminConsole" class="wrap" hidden>
+      <header class="header">
+        <div class="header-left">
+          <span class="role-badge">管理员侧 · 已鉴权</span>
+          <h1>大会现场导播、场景轮播与音效控台</h1>
+        </div>
+        <div class="header-right">
+          <a class="ext-link" href="/screen.html" target="_blank" rel="noopener">纯净观众大屏 (/screen.html) ↗</a>
+          <a class="ext-link" href="/join.html" target="_blank" rel="noopener">嘉宾参与页 (/join.html) ↗</a>
+          <a class="ext-link" href="/qr.html" target="_blank" rel="noopener">独立扫码大屏 (/qr.html) ↗</a>
+          <button type="button" id="togglePreviewWorkbenchBtn">展开同页双屏监看</button>
+          <button type="button" class="danger" id="logoutBtn">退出管理态</button>
+        </div>
+      </header>
+
+      <nav class="admin-tabs" role="tablist" aria-label="导播台功能分区">
+        <button type="button" role="tab" class="admin-tab-btn is-active" data-admin-tab="live" aria-selected="true">🎛️ 现场导播</button>
+        <button type="button" role="tab" class="admin-tab-btn" data-admin-tab="config" aria-selected="false">🎨 活动配置</button>
+        <button type="button" role="tab" class="admin-tab-btn" data-admin-tab="guests" aria-selected="false">👥 嘉宾与审核</button>
+        <button type="button" role="tab" class="admin-tab-btn" data-admin-tab="audit" aria-selected="false">📋 日志与审计</button>
+      </nav>
+
+      <!-- Tab 1: 现场导播 -->
+      <div class="admin-tab-panel" data-tab-panel="live">
+      <section class="card monitor-panel" aria-label="实时运行监测大盘">
+        <div class="monitor-head">
+          <div class="monitor-title-wrap">
+            <h2>📊 实时运行监测大盘</h2>
+            <span id="monitorHealthPill" class="health-pill">● 通道健康</span>
+            <span id="monitorUpdatedAt" class="monitor-updated">等待刷新…</span>
+          </div>
+          <div class="monitor-actions">
+            <button type="button" id="pruneUnrefAiBtn" title="仅清理未被引用的压测/过期生图记录，保留台上与轮转池真实成片">🧹 清理未引用生图</button>
+            <button type="button" id="resetAiMetricsBtn" title="归零累计成功率、限流次数与滚动耗时样本（正式开场前可用）">↺ 重置监测累计</button>
+            <span id="monitorActionFeedback" class="cap-feedback" hidden></span>
+          </div>
+        </div>
+        <div id="monitorKpiGrid" class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">当前生图人数</div><div class="kpi-val">--</div><div class="kpi-sub">加载中…</div></div>
+        </div>
+      </section>
+
+      <section id="workbenchSplit" class="workbench-split" hidden>
+        <div class="frame-box">
+          <div class="frame-title">
+            <span>实时观众大屏监看 (/screen)</span>
+          </div>
+          <iframe id="monitorScreenFrame" title="大屏监看" src="about:blank"></iframe>
+        </div>
+        <div class="frame-box">
+          <div class="frame-title">
+            <span>嘉宾参与页监看 (/join)</span>
+          </div>
+          <iframe id="monitorJoinFrame" title="参与页监看" src="about:blank"></iframe>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>会场开关、场景轮播与全场彩蛋</h2>
+          <div class="stats" id="statsBox">加载中...</div>
+          <div class="btns">
+            <button type="button" class="primary" id="toggleOpenBtn">切换入场开关</button>
+            <button type="button" id="toggleAutoRotateBtn">2 分钟自动轮播：开</button>
+            <button type="button" id="indoorBtn">切至：内场主舞台</button>
+            <button type="button" id="outdoorBtn">切至：户外广场</button>
+          </div>
+          <div class="btns">
+            <button type="button" class="warn" id="partyWaveBtn">🎉 触发全场荧光棒人浪</button>
+            <button type="button" class="warn" id="meteorEasterBtn">🌠 触发大会符号流星雨彩蛋</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>现场音效、气泡音与外部音频热插拔</h2>
+          <p class="sub-note" id="soundStatusText">内置 3 款像素小人登场音 + 圆润水滴气泡音；支持一键上传 BGM 或外部音效文件。</p>
+          <div class="btns">
+            <button type="button" class="preset-btn" data-preset="arcade-up">🎵 登场音 A：清脆像素琶音</button>
+            <button type="button" class="preset-btn" data-preset="teleport-chime">⚡ 登场音 B：光束传送音</button>
+            <button type="button" class="preset-btn" data-preset="fanfare-coin">🪙 登场音 C：庆典金币音</button>
+          </div>
+          <div class="btns">
+            <button type="button" id="toggleBubbleSoundBtn">💬 气泡音：已开启</button>
+            <button type="button" id="toggleBgmBtn">🎶 背景音乐 BGM：已关闭</button>
+            <button type="button" id="auditionSoundBtn">🔊 本机试听当前音效</button>
+          </div>
+          <div class="btns">
+            <label class="file-btn">
+              <span>📂 上传替换登场音</span>
+              <input type="file" data-slot="spawn" class="audio-upload-input" accept="audio/*" hidden />
+            </label>
+            <label class="file-btn">
+              <span>📂 上传替换气泡音</span>
+              <input type="file" data-slot="bubble" class="audio-upload-input" accept="audio/*" hidden />
+            </label>
+            <label class="file-btn">
+              <span>📂 上传大会 BGM 音乐</span>
+              <input type="file" data-slot="bgm" class="audio-upload-input" accept="audio/*" hidden />
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>演练与多点入场彩排</h2>
+          <p class="sub-note">
+            所有彩排、模拟连入与演练操作统一收口在本控台执行，观众大屏 <code>/screen</code> 保持纯净。
+          </p>
+          <div class="btns">
+            <button type="button" class="primary" id="seedAi40Btn">✨ 补 40 位 AI 精致小人（均匀铺满）</button>
+            <button type="button" class="primary" id="burst4Btn">🚀 模拟 4 人多点连入</button>
+            <button type="button" id="seed80Btn">补满 80 人会场演练</button>
+            <button type="button" class="danger" id="clearRehearsalBtn">清空演练角色</button>
+            <button type="button" class="danger" id="resetStageBtn">重置全场与播报记录</button>
+          </div>
+        </section>
+      </div>
+      </div>
+
+      <!-- Tab 2: 活动配置（品牌/主题 + 场景/传播 + 容量/并发） -->
+      <div class="admin-tab-panel" data-tab-panel="config" hidden>
+      <section class="card" aria-label="大会品牌与主题实时配置">
+        <div class="card-head-row">
+          <div class="card-title-group">
+            <h2>🎨 品牌、视觉与传播配置（保存即实时同步全端）</h2>
+          </div>
+          <div class="btns">
+            <button type="button" class="brand-preset-btn" data-brand-preset="tech">预设：开发者技术大会</button>
+            <button type="button" class="brand-preset-btn" data-brand-preset="ai">预设：AI 创新峰会</button>
+            <button type="button" class="brand-preset-btn" data-brand-preset="gala">预设：年度盛典</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <div class="config-group-head">
+            <span class="config-group-title">1. 基础品牌与主视觉</span>
+            <span class="config-group-desc">实时同步到手机开屏页、主舞台 3 块 LED 大屏、扫码页和分享卡</span>
+          </div>
+          <div class="config-grid">
+            <label class="cap-field"><span>大会名称</span><input id="brandNameInput" class="auth-input" type="text" maxlength="48" placeholder="2027 开发者技术大会" /></label>
+            <label class="cap-field"><span>英文 / 短标</span><input id="brandShortInput" class="auth-input" type="text" maxlength="36" placeholder="TECH SUMMIT" /></label>
+            <label class="cap-field"><span>主标语 / 徽标</span><input id="brandBadgeInput" class="auth-input" type="text" maxlength="32" placeholder="BUILD NEXT" /></label>
+            <label class="cap-field"><span>主办方名称</span><input id="brandOrgInput" class="auth-input" type="text" maxlength="36" placeholder="TECH SUMMIT" /></label>
+            <label class="cap-field"><span>举办地点</span><input id="brandVenueInput" class="auth-input" type="text" maxlength="48" placeholder="上海 · 国际会议中心" /></label>
+            <label class="cap-field"><span>日期标语</span><input id="brandDateInput" class="auth-input" type="text" maxlength="40" placeholder="BUILD NEXT · 2027" /></label>
+            <label class="cap-field"><span>主题主色 / 辅色</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="brandAccentInput" type="color" value="#10b981" style="height:36px;width:54px;border:none;background:transparent;cursor:pointer;" />
+                <input id="brandSecondaryInput" type="color" value="#38bdf8" style="height:36px;width:54px;border:none;background:transparent;cursor:pointer;" />
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sec);cursor:pointer;">
+                  <input id="brandUseStaticKvInput" type="checkbox" /> 使用静态 KV 图
+                </label>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <div class="config-group-head">
+            <span class="config-group-title">2. 场景标签、彩蛋口令与分享导流</span>
+            <span class="config-group-desc">分享卡二维码强制指向官网（ADR-001 禁止指向 /join）</span>
+          </div>
+          <div class="config-grid">
+            <label class="cap-field"><span>内场场景名称</span><input id="brandIndoorInput" class="auth-input" type="text" maxlength="24" placeholder="🏛️ 内场主舞台" /></label>
+            <label class="cap-field"><span>外场场景名称</span><input id="brandOutdoorInput" class="auth-input" type="text" maxlength="24" placeholder="🌳 户外广场" /></label>
+            <label class="cap-field"><span>彩蛋触发口令（大屏键盘输入）</span><input id="brandEasterInput" class="auth-input" type="text" maxlength="16" placeholder="2027" /></label>
+            <label class="cap-field"><span>分享卡官网链接（禁止 /join）</span><input id="brandWebsiteInput" class="auth-input" type="url" maxlength="200" placeholder="https://qoder.com" /></label>
+            <label class="cap-field"><span>AI 生图照片主体限制</span>
+              <select id="brandSubjectPolicyInput" class="auth-input">
+                <option value="any">不限主体（人物 / 宠物 / 合照均可）</option>
+                <option value="single_person">严格模式（仅限单人真人照片）</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="btns" style="align-items:center;">
+          <button type="button" class="primary" id="saveEventBrandingBtn">💾 保存并实时同步全端</button>
+          <button type="button" id="resetEventBrandingBtn">↺ 恢复默认模板配置</button>
+          <span id="brandSaveFeedback" class="sub-note"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-label="容量、并发与兜底配置">
+        <h2>⚙️ 舞台容量、AI 生图并发与兜底策略</h2>
+        <div class="config-group">
+          <div class="config-group-head">
+            <span class="config-group-title">3. 舞台容量与 AI 并发限流</span>
+            <span class="config-group-desc">未满上限常驻不踢出；满员后新嘉宾自动排队并按租约轮换</span>
+          </div>
+          <div class="capacity-form">
+            <label class="cap-field">
+              <span>台上最多人数（1–80，推荐 48 与大屏对齐）</span>
+              <input id="maxCrowdInput" type="number" min="1" max="80" step="1" value="48" />
+            </label>
+            <label class="cap-field">
+              <span>满员后租约时间（秒，10–3600）</span>
+              <input id="stageLeaseSecInput" type="number" min="10" max="3600" step="5" value="60" />
+            </label>
+            <label class="cap-field">
+              <span>AI 生图并发上限（1–1000）</span>
+              <input id="aiMaxConcurrentInput" type="number" min="1" max="1000" step="1" value="50" />
+            </label>
+            <label class="cap-field">
+              <span>AI 出图指令下发间隔（毫秒，0–5000，0 不限速）</span>
+              <input id="aiSendSpacingInput" type="number" min="0" max="5000" step="20" value="150" />
+            </label>
+            <label class="cap-field">
+              <span>单人生图次数上限（-1 为无限）</span>
+              <input id="aiMaxPerGuestInput" type="number" min="-1" max="100" step="1" value="-1" />
+            </label>
+            <button type="button" class="primary" id="saveCapacityBtn">💾 保存容量与并发</button>
+            <span id="capacitySaveFeedback" class="cap-feedback" hidden></span>
+          </div>
+        </div>
+        <div class="config-group">
+          <div class="config-group-head">
+            <span class="config-group-title">4. 高峰限流兜底开关（Plan C）</span>
+            <span class="config-group-desc">关闭时纯排队等待 ImageGen；开启后仅在触发上游 429 限流时自动切换极速抠图兜底</span>
+          </div>
+          <div class="capacity-form" style="align-items: center;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
+              <input id="aiCutoutFallbackToggle" type="checkbox" style="width: 18px; height: 18px; accent-color: #20df8b; cursor: pointer;" />
+              <span>✂️ Plan C 特殊兜底：ImageGen 限流时自动启用「抠人头贴纸小人」（默认关闭）</span>
+            </label>
+            <span id="cutoutFallbackFeedback" class="cap-feedback" hidden></span>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <!-- Tab 3: 嘉宾与审核 -->
+      <div class="admin-tab-panel" data-tab-panel="guests" hidden>
+      <section class="card">
+        <div class="card-head-row" style="margin-bottom: 0;">
+          <div class="card-title-group">
+            <h2>🛡️ AI 生图人工审核（通过后才在大屏展示）</h2>
+            <span class="stat-pill" id="aiReviewMeta">待审核 0</span>
+          </div>
+          <div class="search-bar" style="flex-wrap:wrap;">
+            <button type="button" id="toggleAiReviewBtn" class="active-opt">🛡️ 人工审核：已开启</button>
+            <button type="button" id="toggleAiReviewPanelBtn">▸ 展开列表</button>
+          </div>
+        </div>
+        <div id="aiReviewPanelBody" hidden style="margin-top: 12px;">
+          <div class="search-bar" style="flex-wrap:wrap; margin-bottom: 10px;">
+            <select id="aiReviewStatusFilter" class="filter-select" aria-label="按审核状态筛选">
+              <option value="all">全部状态</option>
+              <option value="pending">仅看待审核</option>
+              <option value="approved">已通过</option>
+              <option value="rejected">已驳回</option>
+            </select>
+            <input
+              id="aiReviewSearchInput"
+              class="auth-input search-input"
+              type="search"
+              placeholder="搜索审核昵称或 #序号..."
+              aria-label="搜索 AI 审核记录昵称或序号"
+              autocomplete="off"
+            />
+            <button type="button" id="aiReviewSearchClearBtn" hidden>清空</button>
+          </div>
+          <div id="aiReviewList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+            <p class="sub-note">展开后加载审核列表</p>
+          </div>
+          <div class="pager-bar" id="aiReviewPager" hidden>
+            <button type="button" id="aiReviewPrevBtn">上一页</button>
+            <span class="pager-info" id="aiReviewPageInfo">第 1 / 1 页</span>
+            <button type="button" id="aiReviewNextBtn">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head-row" style="margin-bottom: 0;">
+          <div class="card-title-group">
+            <h2>👥 当前在场真实嘉宾（支持搜索与单独移出）</h2>
+            <span class="stat-pill" id="guestSearchMeta">共 0 人</span>
+          </div>
+          <div class="search-bar">
+            <button type="button" id="toggleRealGuestsPanelBtn">▸ 展开名单</button>
+          </div>
+        </div>
+        <div id="realGuestsPanelBody" hidden style="margin-top: 12px;">
+          <div class="search-bar" style="margin-bottom: 10px;">
+            <input
+              id="guestSearchInput"
+              class="auth-input search-input"
+              type="search"
+              placeholder="搜索嘉宾昵称或 #序号..."
+              aria-label="搜索在场嘉宾昵称或序号"
+              autocomplete="off"
+            />
+            <button type="button" id="guestSearchClearBtn" hidden>清空</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>形象预览</th>
+                <th>昵称</th>
+                <th>形象模式与组合</th>
+                <th>在场状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="realGuestBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head-row">
+          <div class="card-title-group">
+            <h2>⏳ 当前排队等候名单（按入队顺序自动补位）</h2>
+            <span class="stat-pill" id="waitQueueMeta">当前排队 0 人</span>
+          </div>
+          <div class="search-bar">
+            <input
+              id="queueSearchInput"
+              class="auth-input search-input"
+              type="search"
+              placeholder="搜索排队昵称或 #排位..."
+              aria-label="搜索排队昵称或排位"
+              autocomplete="off"
+            />
+            <button type="button" id="queueSearchClearBtn" hidden>清空</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>排位</th>
+              <th>形象预览</th>
+              <th>昵称</th>
+              <th>形象类型</th>
+              <th>已等待</th>
+              <th>预计上台</th>
+            </tr>
+          </thead>
+          <tbody id="waitQueueBody"></tbody>
+        </table>
+        <div class="pager-bar" id="waitQueuePager" hidden>
+          <button type="button" id="waitQueuePrevBtn">上一页</button>
+          <span class="pager-info" id="waitQueuePageInfo">第 1 / 1 页</span>
+          <button type="button" id="waitQueueNextBtn">下一页</button>
+        </div>
+      </section>
+      </div>
+
+      <!-- Tab 4: 日志与审计 -->
+      <div class="admin-tab-panel" data-tab-panel="audit" hidden>
+      <section class="card">
+        <div class="card-head-row">
+          <div class="card-title-group">
+            <h2>📋 AI 生图报错与限流日志（最近 500 条，分页查看）</h2>
+            <span class="stat-pill" id="aiLogsMeta">暂无异常</span>
+          </div>
+          <div class="search-bar" style="flex-wrap:wrap;">
+            <select id="aiLogsLevelFilter" class="filter-select" aria-label="按日志类型筛选">
+              <option value="all">全部事件</option>
+              <option value="throttle">上游限流 (429)</option>
+              <option value="error">报错 / 超时失败</option>
+              <option value="moderation">合规 / 非真人拦截</option>
+              <option value="fallback">Plan C 抠图兜底</option>
+            </select>
+            <input
+              id="aiLogsSearchInput"
+              class="auth-input search-input"
+              type="search"
+              placeholder="搜索昵称 / jobId / 错误码 / 摘要..."
+              aria-label="搜索 AI 生图日志"
+              autocomplete="off"
+            />
+            <button type="button" id="aiLogsRefreshBtn">🔄 刷新</button>
+            <button type="button" id="aiLogsClearBtn" class="danger">🧹 清空日志</button>
+          </div>
+        </div>
+        <div style="max-height: 380px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 82px;">时间</th>
+                <th style="width: 112px;">类型</th>
+                <th style="width: 116px;">昵称</th>
+                <th style="width: 170px;">阶段 / 错误码</th>
+                <th style="width: 135px;">任务 ID</th>
+                <th>详情摘要</th>
+              </tr>
+            </thead>
+            <tbody id="aiLogsBody">
+              <tr><td colspan="6" class="sub-note">暂无 AI 生图异常或限流日志</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager-bar" id="aiLogsPager" hidden>
+          <button type="button" id="aiLogsPrevBtn">上一页</button>
+          <span class="pager-info" id="aiLogsPageInfo">第 1 / 1 页</span>
+          <button type="button" id="aiLogsNextBtn">下一页</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head-row" style="margin-bottom: 0;">
+          <div class="card-title-group">
+            <h2>🗂️ 全量用户 AI 小人图审计库（分页查所有已存储图像）</h2>
+            <span class="stat-pill" id="auditImagesMeta">默认折叠 · 展开后按需加载</span>
+          </div>
+          <div class="search-bar" style="flex-wrap:wrap;">
+            <button type="button" id="toggleAuditPanelBtn">▸ 展开审计库</button>
+          </div>
+        </div>
+        <div id="auditPanelBody" hidden style="margin-top: 12px;">
+          <div class="search-bar" style="flex-wrap:wrap; margin-bottom: 10px;">
+            <select id="auditStatusFilter" class="filter-select" aria-label="按生成状态筛选">
+              <option value="ready">已生成入库</option>
+              <option value="all">全部生图记录</option>
+              <option value="failed">失败 / 审核拦截</option>
+              <option value="running">排队 / 生成中</option>
+            </select>
+            <input
+              id="auditSearchInput"
+              class="auth-input search-input"
+              type="search"
+              placeholder="搜索昵称 / jobId / 用户ID..."
+              aria-label="搜索审计记录"
+              autocomplete="off"
+            />
+            <button type="button" id="auditSearchClearBtn" hidden>清空</button>
+            <button type="button" id="auditRefreshBtn">🔄 刷新</button>
+          </div>
+          <div id="auditImagesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+            <p class="sub-note">点击上方「展开审计库」按需加载记录</p>
+          </div>
+          <div class="pager-bar" id="auditImagesPager" hidden>
+            <button type="button" id="auditPrevBtn">上一页</button>
+            <span class="pager-info" id="auditPageInfo">第 1 / 1 页</span>
+            <button type="button" id="auditNextBtn">下一页</button>
+          </div>
+        </div>
+      </section>
+      </div>
+    </div>
+
+    <script type="module">
+      import { ConferenceSoundEngine } from '/js/soundEngine.mjs';
+      import { ensurePartAtlas } from '/js/atlasMeta.mjs';
+      import { drawSpriteFrame } from '/js/pixelRenderer.mjs';
+      import { EVENT_CONFIG, applyRuntimeEventBranding } from '/js/eventConfig.mjs';
+
+      const auditionEngine = new ConferenceSoundEngine();
+      const loginGate = document.getElementById('loginGate');
+      const adminConsole = document.getElementById('adminConsole');
+      const passcodeInput = document.getElementById('passcodeInput');
+      const loginErr = document.getElementById('loginErr');
+      const statsBox = document.getElementById('statsBox');
+      const soundStatusText = document.getElementById('soundStatusText');
+      const tbody = document.getElementById('realGuestBody');
+      const guestSearchInput = document.getElementById('guestSearchInput');
+      const guestSearchClearBtn = document.getElementById('guestSearchClearBtn');
+      const guestSearchMeta = document.getElementById('guestSearchMeta');
+      const toggleOpenBtn = document.getElementById('toggleOpenBtn');
+      const toggleAutoRotateBtn = document.getElementById('toggleAutoRotateBtn');
+      const toggleBubbleSoundBtn = document.getElementById('toggleBubbleSoundBtn');
+      const toggleBgmBtn = document.getElementById('toggleBgmBtn');
+      const workbenchSplit = document.getElementById('workbenchSplit');
+      const monitorScreenFrame = document.getElementById('monitorScreenFrame');
+      const monitorJoinFrame = document.getElementById('monitorJoinFrame');
+      const togglePreviewBtn = document.getElementById('togglePreviewWorkbenchBtn');
+
+      let currentVenue = { isOpen: true, autoRotateScene: true };
+      let currentSound = { spawnPreset: 'arcade-up', bubbleSound: true, bgmEnabled: false, customFiles: {} };
+      let latestRealGuests = [];
+      let pollTimer = null;
+      let refreshPending = false;
+
+      // 三个重型列表面板默认折叠不展开，避免首屏与定时轮询触发多余接口和大量头像图片请求
+      let aiReviewExpanded = false;
+      let auditPanelExpanded = false;
+      let realGuestsExpanded = false;
+      const aiReviewPanelBody = document.getElementById('aiReviewPanelBody');
+      const toggleAiReviewPanelBtn = document.getElementById('toggleAiReviewPanelBtn');
+      const auditPanelBody = document.getElementById('auditPanelBody');
+      const toggleAuditPanelBtn = document.getElementById('toggleAuditPanelBtn');
+      const realGuestsPanelBody = document.getElementById('realGuestsPanelBody');
+      const toggleRealGuestsPanelBtn = document.getElementById('toggleRealGuestsPanelBtn');
+
+      toggleAiReviewPanelBtn?.addEventListener('click', () => {
+        aiReviewExpanded = !aiReviewExpanded;
+        if (aiReviewPanelBody) aiReviewPanelBody.hidden = !aiReviewExpanded;
+        toggleAiReviewPanelBtn.textContent = aiReviewExpanded ? '▾ 收起列表' : '▸ 展开列表';
+        if (aiReviewExpanded) renderAiReviewList();
+      });
+      toggleAuditPanelBtn?.addEventListener('click', () => {
+        auditPanelExpanded = !auditPanelExpanded;
+        if (auditPanelBody) auditPanelBody.hidden = !auditPanelExpanded;
+        toggleAuditPanelBtn.textContent = auditPanelExpanded ? '▾ 收起审计库' : '▸ 展开审计库';
+        if (auditPanelExpanded) void loadAuditImages(auditPage);
+      });
+      toggleRealGuestsPanelBtn?.addEventListener('click', () => {
+        realGuestsExpanded = !realGuestsExpanded;
+        if (realGuestsPanelBody) realGuestsPanelBody.hidden = !realGuestsExpanded;
+        toggleRealGuestsPanelBtn.textContent = realGuestsExpanded ? '▾ 收起名单' : '▸ 展开名单';
+        if (realGuestsExpanded) renderGuestRows();
+      });
+
+      function renderGuestRows() {
+        const rawQuery = guestSearchInput.value.trim();
+        const query = rawQuery.toLowerCase();
+        guestSearchClearBtn.hidden = !rawQuery;
+        const seqQuery = query.replace(/^#/, '');
+        const filtered = !query
+          ? latestRealGuests
+          : latestRealGuests.filter((p) =>
+              String(p.nickname || '').toLowerCase().includes(query) ||
+              String(p.seq) === seqQuery ||
+              `#${p.seq}`.includes(query)
+            );
+
+        guestSearchMeta.textContent = rawQuery
+          ? `匹配 ${filtered.length} / ${latestRealGuests.length} 人`
+          : `共 ${latestRealGuests.length} 人`;
+        if (!realGuestsExpanded) return;
+
+        tbody.innerHTML = '';
+        if (latestRealGuests.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.color = '#94a3b8';
+          td.textContent = '当前暂无真实入场嘉宾，可点「🚀 模拟 4 人多点连入」或在参与页入场。';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        if (filtered.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.color = '#94a3b8';
+          td.textContent = `未找到昵称或序号包含「${rawQuery}」的在场嘉宾`;
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        for (const p of filtered) {
+          const tr = document.createElement('tr');
+          let remainLabel = `未满 ${currentVenue?.maxCrowd || 80} 人保活`;
+          if (p.expiresAt) {
+            remainLabel = `${Math.max(0, Math.ceil((p.expiresAt - Date.now()) / 1000))}s`;
+          } else if (currentVenue && currentVenue.realActiveCount >= currentVenue.maxCrowd && p.leaseExpiresAt) {
+            remainLabel = `${Math.max(0, Math.ceil((p.leaseExpiresAt - Date.now()) / 1000))}s (满员轮换)`;
+          }
+          const accLabel = (p.avatar.accessories || []).join('+') || '无配饰';
+          const modeLabel = p.avatar.useAiSprite
+            ? '✨ QCA ImageGen 精灵'
+            : p.avatar.face === 'face-qoduck'
+              ? `🦆 Qoduck + ${p.avatar.body} (${accLabel})`
+              : `DIY (${p.avatar.face} / ${p.avatar.hair} / ${p.avatar.body} / ${accLabel})`;
+          tr.innerHTML = `
+            <td>#${p.seq}</td>
+            <td><div class="guest-avatar-box"></div></td>
+            <td><strong></strong></td>
+            <td></td>
+            <td>${remainLabel}</td>
+            <td><button type="button" class="danger">移出会场</button></td>
+          `;
+          const avatarBox = tr.querySelector('.guest-avatar-box');
+          if (p.avatar?.useAiSprite && p.avatar?.aiSpriteUrl) {
+            const img = document.createElement('img');
+            img.className = 'guest-avatar-img';
+            img.src = p.avatar.aiSpriteUrl;
+            img.alt = p.nickname || 'AI 形象';
+            img.loading = 'lazy';
+            img.title = '点击查看原图';
+            img.addEventListener('click', () => window.open(p.avatar.aiSpriteUrl, '_blank', 'noopener'));
+            avatarBox.appendChild(img);
+          } else {
+            const canvas = document.createElement('canvas');
+            canvas.className = 'guest-avatar-canvas';
+            canvas.width = 84;
+            canvas.height = 96;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.imageSmoothingEnabled = false;
+              drawSpriteFrame(ctx, p.avatar, 0, 42, 92, 1.8);
+            }
+            avatarBox.appendChild(canvas);
+          }
+          tr.querySelector('strong').textContent = p.nickname;
+          tr.children[3].textContent = modeLabel;
+          tr.querySelector('button').addEventListener('click', async () => {
+            await adminPost('/api/admin/remove', { entryId: p.entryId });
+            await refresh();
+          });
+          tbody.appendChild(tr);
+        }
+      }
+
+      ensurePartAtlas(() => {
+        if (latestRealGuests.length > 0) renderGuestRows();
+      });
+
+      let latestPendingAiReviews = [];
+      let latestWaitQueue = { total: 0, matched: 0, page: 1, totalPages: 1, items: [] };
+      let waitQueuePage = 1;
+      const WAIT_QUEUE_PAGE_SIZE = 10;
+      let aiReviewPage = 1;
+      const AI_REVIEW_PAGE_SIZE = 8;
+
+      const waitQueueBody = document.getElementById('waitQueueBody');
+      const waitQueueMeta = document.getElementById('waitQueueMeta');
+      const queueSearchInput = document.getElementById('queueSearchInput');
+      const queueSearchClearBtn = document.getElementById('queueSearchClearBtn');
+      const waitQueuePager = document.getElementById('waitQueuePager');
+      const waitQueuePrevBtn = document.getElementById('waitQueuePrevBtn');
+      const waitQueueNextBtn = document.getElementById('waitQueueNextBtn');
+      const waitQueuePageInfo = document.getElementById('waitQueuePageInfo');
+
+      const aiReviewSearchInput = document.getElementById('aiReviewSearchInput');
+      const aiReviewSearchClearBtn = document.getElementById('aiReviewSearchClearBtn');
+      const aiReviewStatusFilter = document.getElementById('aiReviewStatusFilter');
+      const aiReviewPager = document.getElementById('aiReviewPager');
+      const aiReviewPrevBtn = document.getElementById('aiReviewPrevBtn');
+      const aiReviewNextBtn = document.getElementById('aiReviewNextBtn');
+      const aiReviewPageInfo = document.getElementById('aiReviewPageInfo');
+
+      async function loadWaitQueue() {
+        if (!waitQueueBody) return;
+        const q = (queueSearchInput?.value || '').trim();
+        const params = new URLSearchParams({ page: String(waitQueuePage), pageSize: String(WAIT_QUEUE_PAGE_SIZE), ...(q ? { q } : {}) });
+        try {
+          const res = await fetch(`/api/admin/queue?${params.toString()}`);
+          if (res.status === 401) { showLoginGate(); return; }
+          const data = await res.json();
+          if (!data?.ok) return;
+          latestWaitQueue = data;
+          waitQueuePage = data.page || 1;
+          renderWaitQueue();
+        } catch { /* 下个轮询周期重试 */ }
+      }
+
+      function renderWaitQueue() {
+        if (!waitQueueBody) return;
+        const rawQuery = (queueSearchInput?.value || '').trim();
+        if (queueSearchClearBtn) queueSearchClearBtn.hidden = !rawQuery;
+        const view = latestWaitQueue || {};
+        const total = Number(view.total) || 0;
+        const matched = view.matched ?? total;
+
+        if (waitQueueMeta) {
+          waitQueueMeta.textContent = rawQuery
+            ? `匹配 ${matched} / 排队 ${total} 人`
+            : `当前排队 ${total} 人`;
+        }
+
+        waitQueueBody.innerHTML = '';
+        if (total === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.color = '#94a3b8';
+          td.textContent = '当前无人排队，台上名额充足。';
+          tr.appendChild(td);
+          waitQueueBody.appendChild(tr);
+          if (waitQueuePager) waitQueuePager.hidden = true;
+          return;
+        }
+        if (matched === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.color = '#94a3b8';
+          td.textContent = `未找到昵称或排位包含「${rawQuery}」的排队嘉宾`;
+          tr.appendChild(td);
+          waitQueueBody.appendChild(tr);
+          if (waitQueuePager) waitQueuePager.hidden = true;
+          return;
+        }
+
+        const totalPages = Math.max(1, Number(view.totalPages) || 1);
+        const pageItems = view.items || [];
+
+        const nowTs = Date.now();
+        const cap = Math.max(1, Number(currentVenue?.maxCrowd) || 80);
+        const leaseSec = Math.max(10, Math.round((Number(currentVenue?.leaseMs) || 60000) / 1000));
+
+        for (const q of pageItems) {
+          const tr = document.createElement('tr');
+          const waitedSec = Math.max(0, Math.floor((nowTs - (q.queuedAt || nowTs)) / 1000));
+          const wave = Math.floor((q.position - 1) / cap);
+          const estSec = Math.max(5, Math.round((wave + 1) * leaseSec));
+          const typeLabel = q.useAiSprite
+            ? (String(q.aiSpriteUrl || '').startsWith('/assets/crowd/') ? '🎨 官方套装' : '✨ AI 定制')
+            : '🧩 像素 DIY';
+
+          const tdPos = document.createElement('td');
+          tdPos.textContent = `#${q.position}`;
+
+          const tdAvatar = document.createElement('td');
+          const box = document.createElement('div');
+          box.className = 'guest-avatar-box';
+          if (q.useAiSprite && q.aiSpriteUrl) {
+            const img = document.createElement('img');
+            img.className = 'guest-avatar-img';
+            img.src = q.aiSpriteUrl;
+            img.alt = q.nickname || '排队嘉宾';
+            img.loading = 'lazy';
+            box.appendChild(img);
+          } else {
+            const tag = document.createElement('span');
+            tag.style.cssText = 'font-size:18px;';
+            tag.textContent = '👾';
+            box.appendChild(tag);
+          }
+          tdAvatar.appendChild(box);
+
+          const tdNick = document.createElement('td');
+          const strong = document.createElement('strong');
+          strong.textContent = q.nickname || '嘉宾';
+          tdNick.appendChild(strong);
+
+          const tdType = document.createElement('td');
+          tdType.textContent = typeLabel;
+
+          const tdWait = document.createElement('td');
+          tdWait.textContent = `${waitedSec}s`;
+
+          const tdEst = document.createElement('td');
+          tdEst.textContent = `约 ${estSec}s 内`;
+
+          tr.append(tdPos, tdAvatar, tdNick, tdType, tdWait, tdEst);
+          waitQueueBody.appendChild(tr);
+        }
+
+        if (waitQueuePager) {
+          waitQueuePager.hidden = totalPages <= 1;
+          if (waitQueuePageInfo) {
+            waitQueuePageInfo.textContent = `第 ${waitQueuePage} / ${totalPages} 页（共 ${matched} 人）`;
+          }
+          if (waitQueuePrevBtn) waitQueuePrevBtn.disabled = waitQueuePage <= 1;
+          if (waitQueueNextBtn) waitQueueNextBtn.disabled = waitQueuePage >= totalPages;
+        }
+      }
+
+      function renderAiReviewList() {
+        const listEl = document.getElementById('aiReviewList');
+        const metaEl = document.getElementById('aiReviewMeta');
+        if (!listEl) return;
+        const pendingList = latestPendingAiReviews.map((r) => ({ ...r, _isPendingQueue: true }));
+        const activeAiGuests = latestRealGuests.filter((p) => p.avatar?.useAiSprite && p.avatar?.aiSpriteUrl);
+        const allItems = [...pendingList, ...activeAiGuests];
+        const pendingCount = allItems.filter((p) => (p._isPendingQueue ? p.status !== 'rejected' : (p.aiReviewStatus || 'pending') === 'pending')).length;
+
+        const rawQuery = (aiReviewSearchInput?.value || '').trim();
+        const query = rawQuery.toLowerCase();
+        const seqQuery = query.replace(/^#/, '');
+        const statusFilter = aiReviewStatusFilter?.value || 'all';
+        if (aiReviewSearchClearBtn) aiReviewSearchClearBtn.hidden = !rawQuery;
+
+        const filtered = allItems.filter((p) => {
+          const st = p._isPendingQueue ? (p.status || 'pending') : (p.aiReviewStatus || 'pending');
+          if (statusFilter !== 'all' && st !== statusFilter) return false;
+          if (!query) return true;
+          return (
+            String(p.nickname || '').toLowerCase().includes(query) ||
+            (p.seq != null && (String(p.seq) === seqQuery || `#${p.seq}`.includes(query)))
+          );
+        });
+
+        if (metaEl) {
+          metaEl.textContent = rawQuery || statusFilter !== 'all'
+            ? `筛选 ${filtered.length} / 共 ${allItems.length}（待审核 ${pendingCount}）`
+            : `待审核 ${pendingCount} · 共 ${allItems.length}`;
+        }
+        if (!aiReviewExpanded) return;
+
+        if (!allItems.length) {
+          listEl.innerHTML = '<p class="sub-note">暂无 AI 生图审核记录（未审核通过的图像不会进入会场与大屏）</p>';
+          if (aiReviewPager) aiReviewPager.hidden = true;
+          return;
+        }
+        if (!filtered.length) {
+          listEl.innerHTML = '';
+          const empty = document.createElement('p');
+          empty.className = 'sub-note';
+          empty.textContent = '当前搜索或状态筛选下暂无匹配记录';
+          listEl.appendChild(empty);
+          if (aiReviewPager) aiReviewPager.hidden = true;
+          return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / AI_REVIEW_PAGE_SIZE));
+        aiReviewPage = Math.min(Math.max(1, aiReviewPage), totalPages);
+        const start = (aiReviewPage - 1) * AI_REVIEW_PAGE_SIZE;
+        const pageItems = filtered.slice(start, start + AI_REVIEW_PAGE_SIZE);
+
+        listEl.innerHTML = '';
+        for (const p of pageItems) {
+          const st = p._isPendingQueue ? (p.status || 'pending') : (p.aiReviewStatus || 'pending');
+          const stLabel = st === 'approved' ? '✅ 已通过准入' : st === 'rejected' ? '⛔ 已驳回' : '⏳ 待审核（未入场）';
+          const card = document.createElement('div');
+          card.style.cssText = 'display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,0.03);';
+          const img = document.createElement('img');
+          img.src = p.avatar.aiSpriteUrl;
+          img.alt = p.nickname || 'AI 形象';
+          img.loading = 'lazy';
+          img.style.cssText = 'width:52px;height:52px;object-fit:contain;border-radius:8px;background:#091024;image-rendering:pixelated;flex-shrink:0;cursor:zoom-in;';
+          img.addEventListener('click', () => window.open(p.avatar.aiSpriteUrl, '_blank', 'noopener'));
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;';
+          const title = document.createElement('strong');
+          title.style.cssText = 'font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          title.textContent = p._isPendingQueue ? `待审 · ${p.nickname || '嘉宾'}` : `#${p.seq} ${p.nickname || '嘉宾'}`;
+          const badge = document.createElement('span');
+          badge.className = 'sub-note';
+          badge.textContent = stLabel;
+          const actions = document.createElement('div');
+          actions.className = 'btns';
+          const payloadBase = p.reviewId ? { reviewId: p.reviewId } : { entryId: p.entryId };
+          const passBtn = document.createElement('button');
+          passBtn.type = 'button';
+          passBtn.className = st === 'approved' ? 'active-opt' : 'primary';
+          passBtn.textContent = '通过并准入';
+          passBtn.addEventListener('click', async () => {
+            await adminPost('/api/admin/ai-review', { ...payloadBase, decision: 'approved' });
+            await refresh();
+          });
+          const rejectBtn = document.createElement('button');
+          rejectBtn.type = 'button';
+          rejectBtn.className = 'danger';
+          rejectBtn.textContent = '驳回';
+          rejectBtn.addEventListener('click', async () => {
+            await adminPost('/api/admin/ai-review', { ...payloadBase, decision: 'rejected' });
+            await refresh();
+          });
+          actions.append(passBtn, rejectBtn);
+          info.append(title, badge, actions);
+          card.append(img, info);
+          listEl.appendChild(card);
+        }
+
+        if (aiReviewPager) {
+          aiReviewPager.hidden = totalPages <= 1;
+          if (aiReviewPageInfo) {
+            aiReviewPageInfo.textContent = `第 ${aiReviewPage} / ${totalPages} 页（共 ${filtered.length} 条）`;
+          }
+          if (aiReviewPrevBtn) aiReviewPrevBtn.disabled = aiReviewPage <= 1;
+          if (aiReviewNextBtn) aiReviewNextBtn.disabled = aiReviewPage >= totalPages;
+        }
+      }
+
+      let queueSearchTimer = null;
+      queueSearchInput?.addEventListener('input', () => {
+        waitQueuePage = 1;
+        clearTimeout(queueSearchTimer);
+        queueSearchTimer = setTimeout(() => { void loadWaitQueue(); }, 250);
+      });
+      queueSearchClearBtn?.addEventListener('click', () => {
+        if (queueSearchInput) queueSearchInput.value = '';
+        waitQueuePage = 1;
+        void loadWaitQueue();
+        queueSearchInput?.focus();
+      });
+      waitQueuePrevBtn?.addEventListener('click', () => {
+        if (waitQueuePage > 1) { waitQueuePage -= 1; void loadWaitQueue(); }
+      });
+      waitQueueNextBtn?.addEventListener('click', () => {
+        waitQueuePage += 1;
+        void loadWaitQueue();
+      });
+
+      aiReviewSearchInput?.addEventListener('input', () => {
+        aiReviewPage = 1;
+        renderAiReviewList();
+      });
+      aiReviewSearchClearBtn?.addEventListener('click', () => {
+        if (aiReviewSearchInput) aiReviewSearchInput.value = '';
+        aiReviewPage = 1;
+        renderAiReviewList();
+        aiReviewSearchInput?.focus();
+      });
+      aiReviewStatusFilter?.addEventListener('change', () => {
+        aiReviewPage = 1;
+        renderAiReviewList();
+      });
+      aiReviewPrevBtn?.addEventListener('click', () => {
+        if (aiReviewPage > 1) { aiReviewPage -= 1; renderAiReviewList(); }
+      });
+      aiReviewNextBtn?.addEventListener('click', () => {
+        aiReviewPage += 1;
+        renderAiReviewList();
+      });
+
+      let auditPage = 1;
+      const AUDIT_PAGE_SIZE = 12;
+      let auditSearchTimer = null;
+      const auditImagesGrid = document.getElementById('auditImagesGrid');
+      const auditImagesMeta = document.getElementById('auditImagesMeta');
+      const auditStatusFilter = document.getElementById('auditStatusFilter');
+      const auditSearchInput = document.getElementById('auditSearchInput');
+      const auditSearchClearBtn = document.getElementById('auditSearchClearBtn');
+      const auditRefreshBtn = document.getElementById('auditRefreshBtn');
+      const auditImagesPager = document.getElementById('auditImagesPager');
+      const auditPrevBtn = document.getElementById('auditPrevBtn');
+      const auditNextBtn = document.getElementById('auditNextBtn');
+      const auditPageInfo = document.getElementById('auditPageInfo');
+
+      async function loadAuditImages(page = auditPage) {
+        if (!auditImagesGrid || !auditPanelExpanded) return;
+        const status = auditStatusFilter?.value || 'ready';
+        const q = (auditSearchInput?.value || '').trim();
+        if (auditSearchClearBtn) auditSearchClearBtn.hidden = !q;
+        const params = new URLSearchParams({
+          page: String(Math.max(1, page)),
+          pageSize: String(AUDIT_PAGE_SIZE),
+          status,
+          ...(q ? { q } : {})
+        });
+        try {
+          const res = await fetch(`/api/admin/audit/images?${params.toString()}`);
+          if (res.status === 401) { showLoginGate(); return; }
+          const data = await res.json();
+          if (!data?.ok) {
+            auditImagesGrid.innerHTML = '<p class="sub-note">加载审计记录失败，请点击刷新重试。</p>';
+            return;
+          }
+          auditPage = data.page || 1;
+          if (auditImagesMeta) {
+            auditImagesMeta.textContent = `已存图 ${data.readyTotal || 0} 张 · 总任务 ${data.allJobsTotal || 0} · 失败/拦截 ${data.failedTotal || 0}`;
+          }
+          auditImagesGrid.innerHTML = '';
+          const items = data.items || [];
+          if (!items.length) {
+            const p = document.createElement('p');
+            p.className = 'sub-note';
+            p.textContent = q ? `未找到匹配「${q}」的用户生图记录` : '当前筛选条件下暂无存储的小人图记录';
+            auditImagesGrid.appendChild(p);
+            if (auditImagesPager) auditImagesPager.hidden = true;
+            return;
+          }
+          for (const item of items) {
+            const card = document.createElement('div');
+            card.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,0.03);';
+
+            const top = document.createElement('div');
+            top.style.cssText = 'display:flex;gap:10px;align-items:center;';
+
+            const imgWrap = document.createElement('div');
+            imgWrap.style.cssText = 'width:68px;height:76px;border-radius:8px;background:#091024;border:1px solid rgba(56,189,248,0.22);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;';
+            if (item.adminImageUrl) {
+              const img = document.createElement('img');
+              img.src = item.adminImageUrl;
+              img.alt = item.nickname || item.jobId;
+              img.loading = 'lazy';
+              img.title = '点击查看原图';
+              img.style.cssText = 'width:100%;height:100%;object-fit:contain;image-rendering:pixelated;cursor:zoom-in;';
+              img.addEventListener('click', () => window.open(item.adminImageUrl, '_blank', 'noopener'));
+              imgWrap.appendChild(img);
+            } else {
+              const icon = document.createElement('span');
+              icon.style.cssText = 'font-size:22px;opacity:0.7;';
+              icon.textContent = item.rejectedByModeration ? '🚫' : item.status === 'failed' ? '⚠️' : '⏳';
+              imgWrap.appendChild(icon);
+            }
+
+            const meta = document.createElement('div');
+            meta.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;';
+            const title = document.createElement('strong');
+            title.style.cssText = 'font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+            title.textContent = item.nickname ? `${item.nickname}` : `未命名用户`;
+
+            const subId = document.createElement('span');
+            subId.className = 'sub-note';
+            subId.style.cssText = 'font-family:ui-monospace,monospace;font-size:10px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+            subId.title = `jobId: ${item.jobId}\nowner: ${item.owner}`;
+            subId.textContent = `${item.jobId.slice(0, 14)}…`;
+
+            const timeLine = document.createElement('span');
+            timeLine.className = 'sub-note';
+            timeLine.style.cssText = 'font-size:11px;margin:0;';
+            const dt = item.createdAt ? new Date(item.createdAt).toLocaleString('zh-CN', { hour12: false }) : '-';
+            const kb = item.bytes ? ` · ${Math.round(item.bytes / 1024)}KB` : '';
+            timeLine.textContent = `${dt}${kb}`;
+
+            const statusLine = document.createElement('span');
+            statusLine.className = 'sub-note';
+            statusLine.style.cssText = 'font-size:11px;margin:0;';
+            const styleText = item.styleMode === 'qoduck-cosplay' ? 'Qoduck' : '像素真人';
+            if (item.status === 'ready') {
+              const stageTag = item.onStage ? '🟢 在场展示' : '📦 已存档';
+              const revTag = item.reviewStatus === 'rejected' ? ' · ⛔已驳回' : item.reviewStatus === 'pending' ? ' · ⏳待审' : '';
+              statusLine.textContent = `${stageTag} · ${styleText}${revTag}`;
+            } else if (item.rejectedByModeration) {
+              statusLine.textContent = `🚫 审核拦截 · ${styleText}`;
+              statusLine.title = item.rejectReason || '';
+            } else if (item.status === 'failed') {
+              statusLine.textContent = `⚠️ 失败 (${item.phase || 'failed'})`;
+            } else if (item.status === 'queued') {
+              statusLine.textContent = '🎟️ 排队等待中';
+            } else {
+              statusLine.textContent = `⏳ 生成中 (${item.phase || 'running'})`;
+            }
+
+            meta.append(title, subId, timeLine, statusLine);
+            top.append(imgWrap, meta);
+            card.appendChild(top);
+
+            if (item.onStage && item.entryId) {
+              const btnRow = document.createElement('div');
+              btnRow.className = 'btns';
+              const rmBtn = document.createElement('button');
+              rmBtn.type = 'button';
+              rmBtn.className = 'danger';
+              rmBtn.textContent = '移出大屏';
+              rmBtn.addEventListener('click', async () => {
+                await adminPost('/api/admin/remove', { entryId: item.entryId });
+                await Promise.all([refresh(), loadAuditImages(auditPage)]);
+              });
+              btnRow.appendChild(rmBtn);
+              card.appendChild(btnRow);
+            }
+            auditImagesGrid.appendChild(card);
+          }
+
+          if (auditImagesPager) {
+            const totalPages = data.totalPages || 1;
+            auditImagesPager.hidden = totalPages <= 1;
+            if (auditPageInfo) {
+              auditPageInfo.textContent = `第 ${auditPage} / ${totalPages} 页（共 ${data.total || 0} 条）`;
+            }
+            if (auditPrevBtn) auditPrevBtn.disabled = auditPage <= 1;
+            if (auditNextBtn) auditNextBtn.disabled = auditPage >= totalPages;
+          }
+        } catch {
+          auditImagesGrid.innerHTML = '<p class="sub-note">网络异常，未能加载审计记录。</p>';
+        }
+      }
+
+      auditStatusFilter?.addEventListener('change', () => { auditPage = 1; void loadAuditImages(1); });
+      auditRefreshBtn?.addEventListener('click', () => { void loadAuditImages(auditPage); });
+      auditSearchInput?.addEventListener('input', () => {
+        clearTimeout(auditSearchTimer);
+        auditSearchTimer = setTimeout(() => { auditPage = 1; void loadAuditImages(1); }, 250);
+      });
+      auditSearchClearBtn?.addEventListener('click', () => {
+        if (auditSearchInput) auditSearchInput.value = '';
+        auditPage = 1;
+        void loadAuditImages(1);
+        auditSearchInput?.focus();
+      });
+      auditPrevBtn?.addEventListener('click', () => {
+        if (auditPage > 1) void loadAuditImages(auditPage - 1);
+      });
+      auditNextBtn?.addEventListener('click', () => {
+        void loadAuditImages(auditPage + 1);
+      });
+
+      const aiLogsMeta = document.getElementById('aiLogsMeta');
+      const aiLogsBody = document.getElementById('aiLogsBody');
+      const aiLogsLevelFilter = document.getElementById('aiLogsLevelFilter');
+      const aiLogsSearchInput = document.getElementById('aiLogsSearchInput');
+      const aiLogsRefreshBtn = document.getElementById('aiLogsRefreshBtn');
+      const aiLogsClearBtn = document.getElementById('aiLogsClearBtn');
+      const aiLogsPager = document.getElementById('aiLogsPager');
+      const aiLogsPrevBtn = document.getElementById('aiLogsPrevBtn');
+      const aiLogsNextBtn = document.getElementById('aiLogsNextBtn');
+      const aiLogsPageInfo = document.getElementById('aiLogsPageInfo');
+      let aiLogsSearchTimer = null;
+      let aiLogsPage = 1;
+      const AI_LOGS_PAGE_SIZE = 20;
+
+      async function loadAiErrorLogs(page = aiLogsPage) {
+        if (!aiLogsBody || adminConsole.hidden) return;
+        const level = aiLogsLevelFilter?.value || 'all';
+        const q = (aiLogsSearchInput?.value || '').trim();
+        try {
+          const qs = new URLSearchParams({
+            level,
+            page: String(Math.max(1, page)),
+            pageSize: String(AI_LOGS_PAGE_SIZE)
+          });
+          if (q) qs.set('q', q);
+          const res = await fetch(`/api/admin/ai-logs?${qs}`);
+          if (res.status === 401) { showLoginGate(); return; }
+          const data = await res.json();
+          if (!res.ok || !data.ok) return;
+          aiLogsPage = data.page || 1;
+          const totalPages = Math.max(1, data.totalPages || 1);
+          const c = data.counts || {};
+          if (aiLogsMeta) {
+            aiLogsMeta.textContent = c.all
+              ? `共 ${c.all} 条 · 限流 ${c.throttle || 0} · 报错 ${c.error || 0} · 拦截 ${c.moderation || 0} · 兜底 ${c.fallback || 0}`
+              : '暂无异常或限流记录';
+          }
+          aiLogsBody.innerHTML = '';
+          const items = data.items || [];
+          if (!items.length) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 6;
+            td.className = 'sub-note';
+            td.textContent = q || level !== 'all' ? '当前筛选条件下没有日志记录' : '暂无 AI 生图异常或限流日志';
+            tr.appendChild(td);
+            aiLogsBody.appendChild(tr);
+            if (aiLogsPager) aiLogsPager.hidden = true;
+            return;
+          }
+          const levelLabels = {
+            throttle: '🚦 限流 429',
+            error: '❌ 报错失败',
+            moderation: '🚫 合规拦截',
+            fallback: '✂️ Plan C 兜底'
+          };
+          for (const item of items) {
+            const tr = document.createElement('tr');
+            const tdTime = document.createElement('td');
+            tdTime.textContent = item.at ? new Date(item.at).toLocaleTimeString('zh-CN', { hour12: false }) : '-';
+            const tdLevel = document.createElement('td');
+            tdLevel.textContent = levelLabels[item.level] || item.level || '-';
+            const tdNick = document.createElement('td');
+            tdNick.style.fontSize = '12px';
+            tdNick.title = item.owner ? `guestId: ${item.owner}` : '';
+            tdNick.textContent = item.nickname || '-';
+            const tdCode = document.createElement('td');
+            tdCode.style.fontFamily = 'monospace';
+            tdCode.style.fontSize = '12px';
+            tdCode.textContent = [item.phase, item.code].filter(Boolean).join(' / ') || '-';
+            const tdJob = document.createElement('td');
+            tdJob.style.fontFamily = 'monospace';
+            tdJob.style.fontSize = '12px';
+            tdJob.title = item.jobId || '';
+            tdJob.textContent = item.jobId ? `${item.jobId.slice(0, 12)}…` : '-';
+            const tdDetail = document.createElement('td');
+            tdDetail.style.wordBreak = 'break-word';
+            tdDetail.style.fontSize = '12px';
+            tdDetail.textContent = item.detail || '-';
+            tr.append(tdTime, tdLevel, tdNick, tdCode, tdJob, tdDetail);
+            aiLogsBody.appendChild(tr);
+          }
+          if (aiLogsPager) {
+            aiLogsPager.hidden = totalPages <= 1;
+            if (aiLogsPageInfo) {
+              aiLogsPageInfo.textContent = `第 ${aiLogsPage} / ${totalPages} 页（共 ${data.total || 0} 条）`;
+            }
+            if (aiLogsPrevBtn) aiLogsPrevBtn.disabled = aiLogsPage <= 1;
+            if (aiLogsNextBtn) aiLogsNextBtn.disabled = aiLogsPage >= totalPages;
+          }
+        } catch { /* ignore */ }
+      }
+
+      aiLogsLevelFilter?.addEventListener('change', () => { aiLogsPage = 1; void loadAiErrorLogs(1); });
+      aiLogsRefreshBtn?.addEventListener('click', () => { void loadAiErrorLogs(aiLogsPage); });
+      aiLogsPrevBtn?.addEventListener('click', () => { if (aiLogsPage > 1) void loadAiErrorLogs(aiLogsPage - 1); });
+      aiLogsNextBtn?.addEventListener('click', () => { void loadAiErrorLogs(aiLogsPage + 1); });
+      aiLogsSearchInput?.addEventListener('input', () => {
+        clearTimeout(aiLogsSearchTimer);
+        aiLogsSearchTimer = setTimeout(() => { aiLogsPage = 1; void loadAiErrorLogs(1); }, 250);
+      });
+      aiLogsClearBtn?.addEventListener('click', async () => {
+        if (!window.confirm('确认清空当前所有 AI 生图异常与限流日志吗？')) return;
+        await adminPost('/api/admin/ai-logs/clear', {});
+        aiLogsPage = 1;
+        await loadAiErrorLogs(1);
+      });
+
+      guestSearchInput.addEventListener('input', renderGuestRows);
+      guestSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && guestSearchInput.value) {
+          guestSearchInput.value = '';
+          renderGuestRows();
+        }
+      });
+      guestSearchClearBtn.addEventListener('click', () => {
+        guestSearchInput.value = '';
+        renderGuestRows();
+        guestSearchInput.focus();
+      });
+
+      async function adminPost(url, body = {}) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (res.status === 401) {
+          showLoginGate();
+          throw new Error('会话已过期');
+        }
+        return res.json();
+      }
+
+      function showLoginGate() {
+        loginGate.hidden = false;
+        adminConsole.hidden = true;
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      function showConsole() {
+        loginGate.hidden = true;
+        adminConsole.hidden = false;
+        refresh();
+        if (!pollTimer) pollTimer = setInterval(refresh, 5000);
+        if (new URLSearchParams(window.location.search).get('workbench') === '1' && workbenchSplit.hidden) {
+          toggleWorkbench(true);
+        }
+      }
+
+      function toggleWorkbench(forceOpen) {
+        const open = typeof forceOpen === 'boolean' ? forceOpen : workbenchSplit.hidden;
+        workbenchSplit.hidden = !open;
+        togglePreviewBtn.textContent = open ? '收起双屏监看' : '展开同页双屏监看';
+        if (open && monitorScreenFrame.src === 'about:blank') {
+          monitorScreenFrame.src = '/screen';
+          monitorJoinFrame.src = '/join';
+        }
+      }
+
+      togglePreviewBtn.addEventListener('click', () => {
+        if (!workbenchVisible) setActiveAdminTab('live');
+        toggleWorkbench();
+      });
+
+      const adminTabBtns = Array.from(document.querySelectorAll('[data-admin-tab]'));
+      const adminTabPanels = Array.from(document.querySelectorAll('[data-tab-panel]'));
+      function setActiveAdminTab(tabName) {
+        const target = adminTabBtns.some((b) => b.dataset.adminTab === tabName) ? tabName : 'live';
+        for (const btn of adminTabBtns) {
+          const active = btn.dataset.adminTab === target;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        }
+        for (const panel of adminTabPanels) {
+          panel.hidden = panel.dataset.tabPanel !== target;
+        }
+        try { sessionStorage.setItem('conference_admin_tab_v1', target); } catch {}
+      }
+      for (const btn of adminTabBtns) {
+        btn.addEventListener('click', () => setActiveAdminTab(btn.dataset.adminTab));
+      }
+      try {
+        setActiveAdminTab(sessionStorage.getItem('conference_admin_tab_v1') || 'live');
+      } catch {
+        setActiveAdminTab('live');
+      }
+
+      async function refresh() {
+        if (document.hidden || refreshPending) return;
+        refreshPending = true;
+        try {
+          const [res, aiStatusRes, aiMetricsRes] = await Promise.all([
+            fetch('/api/state'),
+            fetch('/api/ai-avatar/status').catch(() => null),
+            fetch('/api/admin/ai-metrics').catch(() => null)
+          ]);
+          const data = await res.json();
+          const aiStatus = aiStatusRes && aiStatusRes.ok ? await aiStatusRes.json().catch(() => null) : null;
+          const aiMetrics = aiMetricsRes && aiMetricsRes.ok ? await aiMetricsRes.json().catch(() => null) : null;
+          const v = data.venue;
+          if (v?.nextQueueAdvanceAt && Date.now() >= v.nextQueueAdvanceAt) {
+            fetch('/api/queue/advance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+          }
+          const s = data.sound || currentSound;
+          currentVenue = v;
+          currentSound = s;
+          if (v?.eventBranding) applyRuntimeEventBranding(v.eventBranding);
+          syncBrandFormFromConfig();
+          auditionEngine.applyServerConfig(s);
+
+          toggleOpenBtn.textContent = v.isOpen ? '暂停新嘉宾入场' : '恢复开放入场';
+          toggleAutoRotateBtn.textContent = `2 分钟自动轮播：${v.autoRotateScene ? '开启中' : '已锁定'}`;
+          toggleAutoRotateBtn.classList.toggle('active-opt', Boolean(v.autoRotateScene));
+          const requireAiReview = v.requireAiReview === true;
+          const toggleAiReviewBtn = document.getElementById('toggleAiReviewBtn');
+          if (toggleAiReviewBtn) {
+            toggleAiReviewBtn.textContent = requireAiReview ? '🛡️ 人工审核：已开启' : '🛡️ 人工审核：已关闭（默认通过）';
+            toggleAiReviewBtn.classList.toggle('active-opt', requireAiReview);
+          }
+
+          document.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.classList.toggle('active-opt', btn.dataset.preset === s.spawnPreset);
+          });
+          toggleBubbleSoundBtn.textContent = `💬 气泡音：${s.bubbleSound ? '已开启' : '已关闭'}`;
+          toggleBubbleSoundBtn.classList.toggle('active-opt', Boolean(s.bubbleSound));
+          toggleBgmBtn.textContent = `🎶 背景音乐 BGM：${s.bgmEnabled ? '播放中' : '已关闭'}`;
+          toggleBgmBtn.classList.toggle('active-opt', Boolean(s.bgmEnabled));
+
+          const customKeys = Object.keys(s.customFiles || {});
+          soundStatusText.textContent = customKeys.length > 0
+            ? `当前已加载自定义音频槽位：${customKeys.join(', ')}（其余使用内置合成音效）`
+            : '当前使用内置零延迟 WebAudio 像素合成音效（支持随时上传 MP3/WAV 替换入场音、气泡音或大会 BGM）';
+
+          const leaseSec = Math.round((v.leaseMs || 60000) / 1000);
+          const maxCrowdInput = document.getElementById('maxCrowdInput');
+          const stageLeaseSecInput = document.getElementById('stageLeaseSecInput');
+          const aiMaxConcurrentInput = document.getElementById('aiMaxConcurrentInput');
+          if (maxCrowdInput && document.activeElement !== maxCrowdInput) {
+            maxCrowdInput.value = String(v.maxCrowd || 80);
+          }
+          if (stageLeaseSecInput && document.activeElement !== stageLeaseSecInput) {
+            stageLeaseSecInput.value = String(leaseSec);
+          }
+          if (aiMaxConcurrentInput && aiStatus?.maxConcurrent && document.activeElement !== aiMaxConcurrentInput) {
+            aiMaxConcurrentInput.value = String(aiStatus.maxConcurrent);
+          }
+          const aiSendSpacingInput = document.getElementById('aiSendSpacingInput');
+          if (aiSendSpacingInput && aiStatus?.sendSpacingMs != null && document.activeElement !== aiSendSpacingInput) {
+            aiSendSpacingInput.value = String(aiStatus.sendSpacingMs);
+          }
+          const aiMaxPerGuestInput = document.getElementById('aiMaxPerGuestInput');
+          if (aiMaxPerGuestInput && Number.isFinite(Number(aiStatus?.maxImagesPerGuest)) && document.activeElement !== aiMaxPerGuestInput) {
+            aiMaxPerGuestInput.value = String(aiStatus.maxImagesPerGuest);
+          }
+          const aiCutoutFallbackToggle = document.getElementById('aiCutoutFallbackToggle');
+          if (aiCutoutFallbackToggle && typeof aiStatus?.cutoutFallbackEnabled === 'boolean' && !aiCutoutFallbackToggle.disabled) {
+            aiCutoutFallbackToggle.checked = aiStatus.cutoutFallbackEnabled;
+          }
+
+          const perGuestBadge = aiStatus && Number(aiStatus.maxImagesPerGuest) >= 0 ? ` · 单人限 ${aiStatus.maxImagesPerGuest} 张` : ' · 单人无限';
+          statsBox.innerHTML = `
+            <span class="stat-pill">状态：${v.isOpen ? '开放中' : '已暂停'}</span>
+            <span class="stat-pill">当前场景：${v.scene === 'outdoor' ? (EVENT_CONFIG.scenes?.outdoorLabel || '户外广场') : (EVENT_CONFIG.scenes?.indoorLabel || '内场主舞台')}</span>
+            <span class="stat-pill">QCA ImageGen：${data.aiEnabled ? (aiStatus ? `生成中 ${aiStatus.activeCount}/${aiStatus.effectiveConcurrent ?? aiStatus.maxConcurrent}（上限 ${aiStatus.maxConcurrent}）· 排队 ${aiStatus.queuedCount || 0}${perGuestBadge}${aiStatus.throttleCount ? ` · 上游限流 ${aiStatus.throttleCount} 次` : ''}${aiStatus.cutoutFallbackEnabled ? ' · ✂️ Plan C 抠图兜底已开' : ''}` : '已就绪') : '未配置'}</span>
+            <span class="stat-pill">真实在场：${v.realActiveCount} / ${v.maxCrowd}</span>
+            <span class="stat-pill">满员租约：${leaseSec} 秒</span>
+            <span class="stat-pill">排队等候：${v.queuedCount || 0}</span>
+            <span class="stat-pill">轮转候场：${v.rotationPoolCount || 0}</span>
+            <span class="stat-pill">演练在场：${v.rehearsalActiveCount}</span>
+            <span class="stat-pill">累计真实入场：${v.totalRealEntries} 人次（去重 ${v.uniqueRealGuestCount ?? 0} 人）</span>
+          `;
+
+          latestPendingAiReviews = data.pendingAiReviews || [];
+          latestRealGuests = (data.participants || []).filter((p) => !p.isRehearsal);
+          renderMonitorDashboard(v, aiStatus, aiMetrics, latestPendingAiReviews.length);
+          void loadWaitQueue();
+          void loadAiErrorLogs();
+          renderAiReviewList();
+          renderGuestRows();
+        } finally { refreshPending = false; }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !adminConsole.hidden) void refresh();
+      });
+      window.addEventListener('pagehide', () => {
+        passcodeInput.value = '';
+        clearInterval(pollTimer);
+        pollTimer = null;
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted && !adminConsole.hidden) showConsole();
+      });
+
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+      loginSubmitBtn.addEventListener('click', async () => {
+        loginErr.hidden = true;
+        const submitted = passcodeInput.value;
+        passcodeInput.value = '';
+        if (!submitted.trim()) {
+          loginErr.hidden = false;
+          loginErr.textContent = '请输入管理密钥';
+          return;
+        }
+        loginSubmitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode: submitted })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            loginErr.hidden = false;
+            loginErr.textContent = data.error || '管理密钥无效，请核对后重试。';
+            return;
+          }
+          showConsole();
+        } catch {
+          loginErr.hidden = false;
+          loginErr.textContent = '网络连接异常，请稍后重试。';
+        } finally {
+          loginSubmitBtn.disabled = false;
+        }
+      });
+
+      passcodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loginSubmitBtn.click();
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        passcodeInput.value = '';
+        await fetch('/api/admin/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        showLoginGate();
+      });
+
+      toggleOpenBtn.addEventListener('click', () =>
+        adminPost('/api/admin/settings', { isOpen: !currentVenue.isOpen }).then(refresh)
+      );
+      toggleAutoRotateBtn.addEventListener('click', () =>
+        adminPost('/api/admin/settings', { autoRotateScene: !currentVenue.autoRotateScene }).then(refresh)
+      );
+      document.getElementById('toggleAiReviewBtn')?.addEventListener('click', () =>
+        adminPost('/api/admin/settings', { requireAiReview: !(currentVenue.requireAiReview === true) }).then(refresh)
+      );
+      document.getElementById('indoorBtn').addEventListener('click', () =>
+        adminPost('/api/admin/settings', { scene: 'indoor' }).then(refresh)
+      );
+      document.getElementById('outdoorBtn').addEventListener('click', () =>
+        adminPost('/api/admin/settings', { scene: 'outdoor' }).then(refresh)
+      );
+      document.getElementById('partyWaveBtn').addEventListener('click', () => adminPost('/api/admin/party-wave'));
+      document.getElementById('meteorEasterBtn').addEventListener('click', () => adminPost('/api/admin/meteor-easter'));
+      document.getElementById('saveCapacityBtn')?.addEventListener('click', async () => {
+        const maxCrowdInput = document.getElementById('maxCrowdInput');
+        const stageLeaseSecInput = document.getElementById('stageLeaseSecInput');
+        const aiMaxConcurrentInput = document.getElementById('aiMaxConcurrentInput');
+        const feedbackEl = document.getElementById('capacitySaveFeedback');
+        const maxCrowd = Math.max(1, Math.min(80, Math.round(Number(maxCrowdInput?.value) || 80)));
+        const leaseSec = Math.max(10, Math.min(3600, Math.round(Number(stageLeaseSecInput?.value) || 60)));
+        const aiMaxConcurrent = Math.max(1, Math.min(1000, Math.round(Number(aiMaxConcurrentInput?.value) || 50)));
+        const aiSendSpacingInput = document.getElementById('aiSendSpacingInput');
+        const rawSpacing = Number(aiSendSpacingInput?.value);
+        const aiSendSpacing = Number.isFinite(rawSpacing) ? Math.max(0, Math.min(5000, Math.round(rawSpacing))) : 150;
+        const aiMaxPerGuestInput = document.getElementById('aiMaxPerGuestInput');
+        const rawMaxPerGuest = Math.trunc(Number(aiMaxPerGuestInput?.value));
+        const maxImagesPerGuest = Number.isFinite(rawMaxPerGuest) && rawMaxPerGuest >= 0
+          ? Math.min(100, rawMaxPerGuest)
+          : -1;
+        if (aiSendSpacingInput) aiSendSpacingInput.value = String(aiSendSpacing);
+        if (aiMaxPerGuestInput) aiMaxPerGuestInput.value = String(maxImagesPerGuest);
+        if (maxCrowdInput) maxCrowdInput.value = String(maxCrowd);
+        if (stageLeaseSecInput) stageLeaseSecInput.value = String(leaseSec);
+        if (aiMaxConcurrentInput) aiMaxConcurrentInput.value = String(aiMaxConcurrent);
+        const aiCutoutFallbackToggle = document.getElementById('aiCutoutFallbackToggle');
+        const cutoutFallbackEnabled = Boolean(aiCutoutFallbackToggle?.checked);
+        await Promise.all([
+          adminPost('/api/admin/settings', { maxCrowd, stageLeaseMs: leaseSec * 1000 }),
+          adminPost('/api/admin/ai-concurrency', { maxConcurrent: aiMaxConcurrent, sendSpacingMs: aiSendSpacing, cutoutFallbackEnabled, maxImagesPerGuest })
+        ]);
+        await refresh();
+        if (feedbackEl) {
+          feedbackEl.textContent = `✅ 已生效（最多 ${maxCrowd} 人 · 租约 ${leaseSec} 秒 · AI 并发 ${aiMaxConcurrent} · 下发间隔 ${aiSendSpacing}ms · 单人生图：${maxImagesPerGuest < 0 ? '无限' : `${maxImagesPerGuest} 张`} · Plan C 抠图兜底：${cutoutFallbackEnabled ? '开' : '关'}）`;
+          feedbackEl.hidden = false;
+          setTimeout(() => { feedbackEl.hidden = true; }, 3500);
+        }
+      });
+      document.getElementById('aiCutoutFallbackToggle')?.addEventListener('change', async (ev) => {
+        const toggle = ev.currentTarget;
+        const fb = document.getElementById('cutoutFallbackFeedback');
+        const nextVal = Boolean(toggle.checked);
+        toggle.disabled = true;
+        try {
+          await adminPost('/api/admin/ai-concurrency', { cutoutFallbackEnabled: nextVal });
+          await refresh();
+          if (fb) {
+            fb.textContent = nextVal
+              ? '✅ Plan C 抠图兜底已开启（仅在 ImageGen 触发限流时生效）'
+              : '✅ Plan C 抠图兜底已关闭（恢复纯排队等待）';
+            fb.hidden = false;
+            setTimeout(() => { fb.hidden = true; }, 4000);
+          }
+        } catch {
+          toggle.checked = !nextVal;
+        } finally {
+          toggle.disabled = false;
+        }
+      });
+      function renderMonitorDashboard(v, aiStatus, m, pendingReviewCount = 0) {
+        const grid = document.getElementById('monitorKpiGrid');
+        const pill = document.getElementById('monitorHealthPill');
+        const updatedEl = document.getElementById('monitorUpdatedAt');
+        if (!grid) return;
+
+        const now = new Date();
+        if (updatedEl) {
+          updatedEl.textContent = `每 5s 自动刷新 · 更新于 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        }
+
+        const rt = m?.realtime || {
+          activeCount: aiStatus?.activeCount || 0,
+          runningCount: aiStatus?.activeCount || 0,
+          unknownCount: 0,
+          effectiveConcurrent: aiStatus?.effectiveConcurrent ?? aiStatus?.maxConcurrent ?? 250,
+          maxConcurrent: aiStatus?.maxConcurrent ?? 250,
+          sendSpacingMs: aiStatus?.sendSpacingMs ?? 150,
+          queuedCount: aiStatus?.queuedCount || 0,
+          staleQueuedCount: 0,
+          estimatedWaitMs: aiStatus?.estimatedWaitMs || 0
+        };
+        const cum = m?.cumulative || { ready: 0, cutoutFallback: 0, failedTechnical: 0, rejectedModeration: 0, cancelled: 0, queueExpired: 0, channelSuccessRate: null, overallSuccessRate: null };
+        const th = m?.throttling || {
+          throttledRecently: Boolean(aiStatus?.throttledRecently),
+          throttleCount: aiStatus?.throttleCount || 0,
+          rateLimitRequeues: aiStatus?.requeueStats?.rateLimit || 0,
+          transportTimeoutRequeues: aiStatus?.requeueStats?.transportTimeout || 0,
+          recent15m: { error: 0, throttle: 0, moderation: 0, fallback: 0 }
+        };
+        const lat = m?.latency || { sampleCount: 0, renderP50Sec: null, renderP95Sec: null, totalP50Sec: null, throughputLast1m: 0, throughputLast5mPerMin: 0 };
+        const st = m?.storage || { jobsInTable: 0, maxJobs: 3200, hotCacheEntries: 0, hotCacheKB: 0 };
+
+        const health = m?.health || (th.throttledRecently ? 'throttled' : rt.queuedCount > 0 ? 'busy' : 'healthy');
+        if (pill) {
+          pill.className = `health-pill${health === 'busy' ? ' is-busy' : health === 'throttled' ? ' is-throttled' : health === 'degraded' ? ' is-degraded' : ''}`;
+          pill.textContent = health === 'degraded'
+            ? '● 通道异常告警'
+            : health === 'throttled'
+              ? '● 上游限流保护中'
+              : health === 'busy'
+                ? '● 高负载排队中'
+                : '● 全链路健康';
+        }
+
+        const activePct = Math.min(100, Math.round((rt.activeCount / Math.max(1, rt.effectiveConcurrent)) * 100));
+        const activeBarClass = activePct >= 90 ? 'is-warn' : '';
+        const rateStr = cum.channelSuccessRate == null ? '--' : `${cum.channelSuccessRate.toFixed(1)}%`;
+        const rateTone = cum.channelSuccessRate == null ? 'tone-info' : cum.channelSuccessRate >= 98 ? 'tone-good' : cum.channelSuccessRate >= 90 ? 'tone-warn' : 'tone-bad';
+        const overallStr = cum.overallSuccessRate == null ? '--' : `${cum.overallSuccessRate.toFixed(1)}%`;
+        const throttleLabel = th.throttledRecently
+          ? '限流收缩中'
+          : rt.effectiveConcurrent < rt.maxConcurrent
+            ? `恢复中 (${rt.effectiveConcurrent}/${rt.maxConcurrent})`
+            : '正常放行';
+        const throttleTone = th.throttledRecently ? 'tone-bad' : th.recent15m.throttle > 0 || th.recent15m.error >= 5 ? 'tone-warn' : 'tone-good';
+        const stageCap = Math.max(1, v?.maxCrowd || 48);
+        const stagePct = Math.min(100, Math.round(((v?.realActiveCount || 0) / stageCap) * 100));
+        const tablePct = Math.min(100, Math.round((st.jobsInTable / Math.max(1, st.maxJobs)) * 100));
+        const tableBarClass = tablePct >= 85 ? 'is-bad' : tablePct >= 65 ? 'is-warn' : '';
+        const estWaitSec = rt.queuedCount > 0 ? Math.max(1, Math.round((rt.estimatedWaitMs || 0) / 1000)) : 0;
+
+        grid.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label"><span>🎨 当前生图人数</span><span class="kpi-tag">发令 ${rt.sendSpacingMs}ms</span></div>
+            <div class="kpi-val ${rt.activeCount > 0 ? 'tone-info' : ''}">${rt.activeCount}<small>/ ${rt.effectiveConcurrent}（上限 ${rt.maxConcurrent}）</small></div>
+            <div class="kpi-bar"><i class="${activeBarClass}" style="width:${activePct}%"></i></div>
+            <div class="kpi-sub">运行中 ${rt.runningCount} · 确认中/未知 ${rt.unknownCount} · 负载 ${activePct}%</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>⏳ 生图排队人数</span><span class="kpi-tag">${rt.queuedCount > 0 ? `约等 ${estWaitSec}s` : '无需排队'}</span></div>
+            <div class="kpi-val ${rt.queuedCount > 50 ? 'tone-warn' : rt.queuedCount > 0 ? 'tone-info' : 'tone-good'}">${rt.queuedCount}<small>人</small></div>
+            <div class="kpi-sub">活跃队内 ${rt.queuedCount} · 暂离/静默 ${rt.staleQueuedCount} · 超时放弃 ${cum.queueExpired}</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>✅ 最终生图成功率</span><span class="kpi-tag">含审核全口径 ${overallStr}</span></div>
+            <div class="kpi-val ${rateTone}">${rateStr}</div>
+            <div class="kpi-sub">成功 ${cum.ready}${cum.cutoutFallback ? `（兜底 ${cum.cutoutFallback}）` : ''} · 技术失败 ${cum.failedTechnical} · 审核拦 ${cum.rejectedModeration} · 取消 ${cum.cancelled}</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>🛡️ 限流与近 15m 告警</span><span class="kpi-tag">AIMD 收缩 ${th.throttleCount} 次</span></div>
+            <div class="kpi-val ${throttleTone}" style="font-size:20px;">${throttleLabel}</div>
+            <div class="kpi-sub">429 回队 ${th.rateLimitRequeues} · 超时回队 ${th.transportTimeoutRequeues}<br/>近 15m：报错 ${th.recent15m.error} · 限流 ${th.recent15m.throttle} · 审核 ${th.recent15m.moderation}</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>⚡ 出图耗时与产能</span><span class="kpi-tag">近 ${lat.sampleCount} 单样本</span></div>
+            <div class="kpi-val">${lat.renderP50Sec != null ? `${lat.renderP50Sec}s` : '--'}<small>P50</small></div>
+            <div class="kpi-sub">出图 P95 ${lat.renderP95Sec != null ? `${lat.renderP95Sec}s` : '--'} · 含排队 P50 ${lat.totalP50Sec != null ? `${lat.totalP50Sec}s` : '--'}<br/>近 1m 产出 ${lat.throughputLast1m} 张 · 近 5m 均 ${lat.throughputLast5mPerMin} 张/分</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>🖥️ 舞台当前在场</span><span class="kpi-tag">${v?.scene === 'outdoor' ? (EVENT_CONFIG.scenes?.outdoorLabel || '户外广场') : (EVENT_CONFIG.scenes?.indoorLabel || '内场主舞台')}</span></div>
+            <div class="kpi-val tone-good">${v?.realActiveCount || 0}<small>/ ${stageCap} 真人</small></div>
+            <div class="kpi-bar"><i style="width:${stagePct}%"></i></div>
+            <div class="kpi-sub">满员租约 ${Math.round((v?.leaseMs || 60000) / 1000)}s · 演练小人 ${v?.rehearsalActiveCount || 0} · ${v?.isOpen ? '开放入场' : '已暂停'}</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>🚶 进场排队与轮转</span><span class="kpi-tag">待审 ${pendingReviewCount}</span></div>
+            <div class="kpi-val ${(v?.queuedCount || 0) > 0 ? 'tone-info' : ''}">${v?.queuedCount || 0}<small>排队</small></div>
+            <div class="kpi-sub">轮转候场池 ${v?.rotationPoolCount || 0} 人 · 待人工审核 ${pendingReviewCount} 人</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label"><span>📈 累计参与与表水位</span><span class="kpi-tag">热图缓存 ${st.hotCacheEntries} 张/${st.hotCacheKB}KB</span></div>
+            <div class="kpi-val">${v?.totalRealEntries || 0}<small>人次</small></div>
+            <div class="kpi-bar"><i class="${tableBarClass}" style="width:${tablePct}%"></i></div>
+            <div class="kpi-sub">去重嘉宾 ${v?.uniqueRealGuestCount || 0} 人 · 任务表 ${st.jobsInTable} / ${st.maxJobs}（${tablePct}%）</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('pruneUnrefAiBtn')?.addEventListener('click', async () => {
+        const fb = document.getElementById('monitorActionFeedback');
+        if (!window.confirm('确认清理未被引用的压测/过期生图记录吗？（在场、排队与轮转池的真实嘉宾成片及报错日志会完整保留）')) return;
+        const r = await adminPost('/api/admin/ai-prune', { minAgeMs: 120000 });
+        if (fb) {
+          fb.hidden = false;
+          fb.textContent = r?.ok ? `✅ 已清理 ${r.removed} 条（保留 ${r.remaining} 条）` : '❌ 清理失败';
+          setTimeout(() => { fb.hidden = true; }, 5000);
+        }
+        await refresh();
+      });
+
+      document.getElementById('resetAiMetricsBtn')?.addEventListener('click', async () => {
+        const fb = document.getElementById('monitorActionFeedback');
+        if (!window.confirm('确认归零累计生图成功率、限流次数与耗时统计样本吗？（不会删除已有小人或报错日志）')) return;
+        const r = await adminPost('/api/admin/ai-metrics/reset', {});
+        if (fb) {
+          fb.hidden = false;
+          fb.textContent = r?.ok ? '✅ 监测累计已归零' : '❌ 重置失败';
+          setTimeout(() => { fb.hidden = true; }, 4000);
+        }
+        await refresh();
+      });
+
+      document.getElementById('seedAi40Btn').addEventListener('click', () =>
+        adminPost('/api/admin/rehearsal', { count: 40, mode: 'ai' }).then(refresh)
+      );
+      document.getElementById('burst4Btn').addEventListener('click', () =>
+        adminPost('/api/admin/simulate-burst', { count: 4 }).then(refresh)
+      );
+      document.getElementById('seed80Btn').addEventListener('click', () =>
+        adminPost('/api/admin/rehearsal', { count: 80 }).then(refresh)
+      );
+      document.getElementById('clearRehearsalBtn').addEventListener('click', () =>
+        adminPost('/api/admin/rehearsal', { clear: true }).then(refresh)
+      );
+      document.getElementById('resetStageBtn').addEventListener('click', async () => {
+        if (!window.confirm('确认清空当前所有在场角色、累计入场计数与右侧迎宾播报记录吗？')) return;
+        await adminPost('/api/admin/reset-stage', { confirm: true });
+        await refresh();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const preset = btn.dataset.preset;
+          await auditionEngine.unlock();
+          auditionEngine.playEntrance('front-runway', preset);
+          await adminPost('/api/admin/sound', { spawnPreset: preset });
+          refresh();
+        });
+      });
+
+      toggleBubbleSoundBtn.addEventListener('click', async () => {
+        const next = !currentSound.bubbleSound;
+        await adminPost('/api/admin/sound', { bubbleSound: next });
+        await refresh();
+        if (next) {
+          await auditionEngine.unlock();
+          auditionEngine.playBubblePop();
+        }
+      });
+
+      toggleBgmBtn.addEventListener('click', async () => {
+        await auditionEngine.unlock();
+        await adminPost('/api/admin/sound', { bgmEnabled: !currentSound.bgmEnabled });
+        refresh();
+      });
+
+      document.getElementById('auditionSoundBtn').addEventListener('click', async () => {
+        await auditionEngine.unlock();
+        auditionEngine.playEntrance('front-runway', currentSound.spawnPreset);
+        setTimeout(() => auditionEngine.playBubblePop(1.05), 420);
+      });
+
+      document.querySelectorAll('.audio-upload-input').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          const slot = inp.dataset.slot;
+          if (!file || !slot) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await adminPost('/api/admin/audio-upload', {
+              slot,
+              dataUrl: reader.result
+            });
+            refresh();
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+      });
+
+      const BRAND_PRESETS = {
+        tech: {
+          name: '2027 开发者技术大会', shortName: 'TECH SUMMIT', badge: 'BUILD NEXT', organizer: 'TECH SUMMIT',
+          venue: '上海 · 国际会议中心', dateLabel: 'BUILD NEXT · 2027', websiteUrl: 'https://qoder.com',
+          easterKeyword: '2027', indoorLabel: '🏛️ 内场主舞台', outdoorLabel: '🌳 户外广场',
+          accentColor: '#10b981', secondaryColor: '#38bdf8', useCustomKvImage: false
+        },
+        ai: {
+          name: '2027 全球 AI 创新峰会', shortName: 'AI INNOVATION', badge: 'AGENT ERA', organizer: 'AI SUMMIT',
+          venue: '北京 · 国家会议中心', dateLabel: 'AGENT ERA · 2027', websiteUrl: 'https://qoder.com',
+          easterKeyword: 'ai', indoorLabel: '🤖 主论坛舞台', outdoorLabel: '✨ 展区广场',
+          accentColor: '#8b5cf6', secondaryColor: '#38bdf8', useCustomKvImage: false
+        },
+        gala: {
+          name: '2027 年度创新盛典', shortName: 'ANNUAL GALA', badge: 'GO BEYOND', organizer: 'INNOVATION',
+          venue: '杭州 · 国际博览中心', dateLabel: 'GO BEYOND · 2027', websiteUrl: 'https://qoder.com',
+          easterKeyword: '2027', indoorLabel: '🎉 盛典主会场', outdoorLabel: '🌟 打卡广场',
+          accentColor: '#f59e0b', secondaryColor: '#fb7185', useCustomKvImage: false
+        }
+      };
+
+      const brandInputs = {
+        name: document.getElementById('brandNameInput'),
+        shortName: document.getElementById('brandShortInput'),
+        badge: document.getElementById('brandBadgeInput'),
+        organizer: document.getElementById('brandOrgInput'),
+        venue: document.getElementById('brandVenueInput'),
+        dateLabel: document.getElementById('brandDateInput'),
+        websiteUrl: document.getElementById('brandWebsiteInput'),
+        easterKeyword: document.getElementById('brandEasterInput'),
+        indoorLabel: document.getElementById('brandIndoorInput'),
+        outdoorLabel: document.getElementById('brandOutdoorInput'),
+        accentColor: document.getElementById('brandAccentInput'),
+        secondaryColor: document.getElementById('brandSecondaryInput'),
+        useCustomKvImage: document.getElementById('brandUseStaticKvInput'),
+        subjectPolicy: document.getElementById('brandSubjectPolicyInput')
+      };
+      const brandSaveFeedback = document.getElementById('brandSaveFeedback');
+      let brandFormInitialized = false;
+
+      function syncBrandFormFromConfig(force = false) {
+        if (brandFormInitialized && !force) return;
+        const activeEl = document.activeElement;
+        if (!force && Object.values(brandInputs).includes(activeEl)) return;
+        if (brandInputs.name) brandInputs.name.value = EVENT_CONFIG.brand.name || '';
+        if (brandInputs.shortName) brandInputs.shortName.value = EVENT_CONFIG.brand.shortName || '';
+        if (brandInputs.badge) brandInputs.badge.value = EVENT_CONFIG.brand.badge || '';
+        if (brandInputs.organizer) brandInputs.organizer.value = EVENT_CONFIG.brand.organizer || '';
+        if (brandInputs.venue) brandInputs.venue.value = EVENT_CONFIG.brand.venue || '';
+        if (brandInputs.dateLabel) brandInputs.dateLabel.value = EVENT_CONFIG.brand.dateLabel || '';
+        if (brandInputs.websiteUrl) brandInputs.websiteUrl.value = EVENT_CONFIG.brand.websiteUrl || '';
+        if (brandInputs.easterKeyword) brandInputs.easterKeyword.value = EVENT_CONFIG.easterEgg.keyword || '';
+        if (brandInputs.indoorLabel) brandInputs.indoorLabel.value = EVENT_CONFIG.scenes.indoorLabel || '';
+        if (brandInputs.outdoorLabel) brandInputs.outdoorLabel.value = EVENT_CONFIG.scenes.outdoorLabel || '';
+        if (brandInputs.accentColor) brandInputs.accentColor.value = EVENT_CONFIG.theme.accentColor || '#10b981';
+        if (brandInputs.secondaryColor) brandInputs.secondaryColor.value = EVENT_CONFIG.theme.secondaryColor || '#38bdf8';
+        if (brandInputs.useCustomKvImage) brandInputs.useCustomKvImage.checked = Boolean(EVENT_CONFIG.brand.useCustomKvImage);
+        if (brandInputs.subjectPolicy) brandInputs.subjectPolicy.value = EVENT_CONFIG.avatar?.subjectPolicy === 'single_person' ? 'single_person' : 'any';
+        const inBtn = document.getElementById('indoorBtn');
+        const outBtn = document.getElementById('outdoorBtn');
+        if (inBtn) inBtn.textContent = `切至：${EVENT_CONFIG.scenes.indoorLabel || '内场主舞台'}`;
+        if (outBtn) outBtn.textContent = `切至：${EVENT_CONFIG.scenes.outdoorLabel || '户外广场'}`;
+        brandFormInitialized = true;
+      }
+      syncBrandFormFromConfig(true);
+
+      async function saveBrandPayload(payload) {
+        if (brandSaveFeedback) brandSaveFeedback.textContent = '正在同步到全端…';
+        try {
+          const res = await fetch('/api/admin/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ eventBranding: payload })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (brandSaveFeedback) brandSaveFeedback.textContent = `❌ ${data.error || data.message || '保存失败'}`;
+            return;
+          }
+          if (payload === null) {
+            window.location.reload();
+            return;
+          }
+          applyRuntimeEventBranding(payload);
+          syncBrandFormFromConfig(true);
+          if (brandSaveFeedback) brandSaveFeedback.textContent = '✅ 已实时同步到大屏、手机端与扫码页！';
+        } catch (err) {
+          if (brandSaveFeedback) brandSaveFeedback.textContent = `❌ 网络异常：${err.message}`;
+        }
+      }
+
+      document.getElementById('saveEventBrandingBtn')?.addEventListener('click', () => {
+        const name = brandInputs.name?.value.trim() || '';
+        const badge = brandInputs.badge?.value.trim() || '';
+        saveBrandPayload({
+          name,
+          shortName: brandInputs.shortName?.value.trim() || '',
+          badge,
+          organizer: brandInputs.organizer?.value.trim() || '',
+          venue: brandInputs.venue?.value.trim() || '',
+          dateLabel: brandInputs.dateLabel?.value.trim() || '',
+          websiteUrl: brandInputs.websiteUrl?.value.trim() || '',
+          shareFooterText: `【${badge} · ${name}】`,
+          easterKeyword: brandInputs.easterKeyword?.value.trim() || '2027',
+          easterLabel: `${badge || '大会'} 彩蛋`,
+          indoorLabel: brandInputs.indoorLabel?.value.trim() || '',
+          outdoorLabel: brandInputs.outdoorLabel?.value.trim() || '',
+          accentColor: brandInputs.accentColor?.value || '#10b981',
+          secondaryColor: brandInputs.secondaryColor?.value || '#38bdf8',
+          useCustomKvImage: Boolean(brandInputs.useCustomKvImage?.checked),
+          subjectPolicy: brandInputs.subjectPolicy?.value === 'single_person' ? 'single_person' : 'any'
+        });
+      });
+
+      document.getElementById('resetEventBrandingBtn')?.addEventListener('click', () => saveBrandPayload(null));
+
+      document.querySelectorAll('.brand-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = BRAND_PRESETS[btn.dataset.brandPreset];
+          if (!preset) return;
+          saveBrandPayload({
+            ...preset,
+            shareFooterText: `【${preset.badge} · ${preset.name}】`,
+            easterLabel: `${preset.badge} 彩蛋`
+          });
+        });
+      });
+
+      fetch('/api/admin/session')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.authenticated) showConsole();
+          else showLoginGate();
+        });
+    </script>
+  </body>
+</html>

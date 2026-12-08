@@ -1,0 +1,42 @@
+{
+  "slug": "ai-innovation-summit",
+  "brand": {
+    "name": "2027 全球 AI 创新峰会",
+    "shortName": "AI INNOVATION",
+    "badge": "AGENT ERA",
+    "organizer": "AI SUMMIT",
+    "coBrandLabel": "AI SUMMIT",
+    "venue": "北京 · 国家会议中心",
+    "dateLabel": "AGENT ERA · 2027",
+    "websiteUrl": "https://qoder.com",
+    "shareFooterText": "【AGENT ERA · 2027 全球 AI 创新峰会】",
+    "useCustomKvImage": false
+  },
+  "theme": {
+    "accentColor": "#8b5cf6",
+    "secondaryColor": "#38bdf8",
+    "themeColor": "#080d1e",
+    "rarityEdition": "FOIL · 峰会限定"
+  },
+  "scenes": {
+    "indoorLabel": "🤖 主论坛舞台",
+    "outdoorLabel": "✨ 展区广场",
+    "indoorWalkZone": [0.425, 0.935],
+    "outdoorWalkZone": [0.565, 0.955],
+    "rotateIntervalSec": 120
+  },
+  "easterEgg": {
+    "keyword": "ai",
+    "label": "AGENT ERA 彩蛋",
+    "tokens": ["{ AGENT }", "</> AI ON", "✨ FUTURE", "🚀 SHIP IT", "⚡ 1024", "🤖 BUILD"]
+  },
+  "capacity": {
+    "maxOnStage": 48,
+    "defaultImageConcurrency": 100
+  },
+  "avatar": {
+    "scope": "ai-innovation-summit-2027-v1",
+    "stylePrompt": "chunky 2-head-tall 16-bit chibi pixel game character",
+    "agentName": "Summit Avatar Artist"
+  }
+}
