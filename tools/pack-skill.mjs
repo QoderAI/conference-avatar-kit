@@ -27,6 +27,7 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
     filter: (item) => {
       const rel = path.relative(root, item);
       if (rel.startsWith(path.join('referenceSite', 'public', 'vendor', 'mediapipe'))) return false;
+      if (rel.startsWith(path.join('docs', 'images'))) return false;
       return true;
     },
   });
