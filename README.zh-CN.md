@@ -49,11 +49,11 @@
 
 ```bash
 # 方式 A：使用 qodercli 原生命令安装到当前工作区（去掉 -s workspace 可安装到全局 ~/.qoder/skills/）
-qodercli skills install https://code.alibaba-inc.com/huzhening.hzn/conference-avatar-kit.git \
+qodercli skills install https://github.com/QoderAI/conference-avatar-kit.git \
   --path skills/conference-avatar-game -s workspace --consent
 
 # 方式 B：使用 npx skills 指定 -a qoder 直接安装到 ./.qoder/skills/
-npx skills add https://code.alibaba-inc.com/huzhening.hzn/conference-avatar-kit.git \
+npx skills add https://github.com/QoderAI/conference-avatar-kit.git \
   --skill conference-avatar-game -a qoder -y
 ```
 

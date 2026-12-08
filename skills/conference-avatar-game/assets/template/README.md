@@ -47,11 +47,11 @@ Choose either native `qodercli skills install` or `npx skills add -a qoder` (no 
 
 ```bash
 # Option A: Native qodercli installer (installs into ./.qoder/skills/)
-qodercli skills install https://code.alibaba-inc.com/huzhening.hzn/conference-avatar-kit.git \
+qodercli skills install https://github.com/QoderAI/conference-avatar-kit.git \
   --path skills/conference-avatar-game -s workspace --consent
 
 # Option B: npx skills CLI targeting Qoder directly (installs into ./.qoder/skills/)
-npx skills add https://code.alibaba-inc.com/huzhening.hzn/conference-avatar-kit.git \
+npx skills add https://github.com/QoderAI/conference-avatar-kit.git \
   --skill conference-avatar-game -a qoder -y
 ```
 
